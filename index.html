@@ -155,6 +155,11 @@ video,audio{width:100%;border-radius:24px;max-height:300px;background:#000}
     <div style="display:flex;flex-direction:column;gap:12px;padding-top:14px">
      <p class="small" id="cHint">After your rep, add the transcript, then tap Score this rep. Claude marks you out of 100 using the same rubric every time.</p>
      <button class="btn pri" id="scoreB">Score this rep</button>
+     <div id="pasteBox" class="hidden" style="flex-direction:column;gap:8px">
+      <label for="pasteIn">Paste Claude's reply here</label>
+      <textarea id="pasteIn" style="min-height:90px" placeholder="Copy Claude's whole reply and paste it here"></textarea>
+      <button class="btn pri" id="pasteB">Add score to my benchmark</button>
+     </div>
      <div id="cOut"></div>
     </div>
    </section>
@@ -208,9 +213,10 @@ video,audio{width:100%;border-radius:24px;max-height:300px;background:#000}
     <ul class="rows" id="cAreas"></ul>
    </section>
    <section>
-    <div class="sh"><div><h3>Coach settings</h3><span class="g"><span class="pill p-n" id="keyPill">Not connected</span></span></div></div>
+    <div class="sh"><div><h3>Coach settings</h3><span class="g"><span class="pill p-n" id="keyPill">Using your Claude app</span></span></div></div>
+    <p class="small" style="padding-top:12px">By default, Score this rep opens your Claude app, so it's covered by your Claude plan. Optional: add a Claude API key to score inside this app instead. That's billed separately, about 3 to 5 US cents a review.</p>
     <div style="display:flex;flex-direction:column;gap:8px;padding-top:14px">
-     <label for="keyIn">Claude API key</label>
+     <label for="keyIn">Claude API key (optional)</label>
      <input type="text" id="keyIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your key here">
      <div class="btns"><button class="btn pri" id="keySave">Save key</button><button class="btn" id="keyDel">Remove key</button></div>
      <p class="small">Your key is stored only on this phone. It is sent only to Anthropic when you tap Score this rep. A review costs about 3 to 5 US cents.</p>
@@ -282,13 +288,13 @@ const SR=window.webkitSpeechRecognition||window.SpeechRecognition;
 let stream=null,rec=null,chunks=[],recog=null,listening=false,finalTx='';
 function setRec(on,msg){$('recS').classList.toggle('on',on);$('recT').textContent=msg}
 async function startCapture(){
- cur.audio=null;$('player').innerHTML='';chunks=[];
+ cur.audio=null;pendingVoice=null;$('player').innerHTML='';chunks=[];
  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
  catch(e){setRec(false,'Microphone is off. Allow it in Settings, Safari, Microphone, then try again. The timer still runs.');return}
  if(mode!=='speak'){stream.getTracks().forEach(t=>t.stop());stream=null;return}
  try{const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
   const r=new MediaRecorder(stream,type?{mimeType:type}:undefined),st=stream,ch=chunks;rec=r;r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-  r.onstop=()=>{try{const b=new Blob(ch,{type:r.mimeType||type||'audio/mp4'});if(b.size){cur.audio=b;showPlayer(b)}}catch(e){}st.getTracks().forEach(t=>t.stop());if(stream===st)stream=null};
+  r.onstop=()=>{try{const b=new Blob(ch,{type:r.mimeType||type||'audio/mp4'});if(b.size){cur.audio=b;showPlayer(b);analyseAudio(b).then(v=>{pendingVoice=v}).catch(()=>{})}}catch(e){}st.getTracks().forEach(t=>t.stop());if(stream===st)stream=null};
   r.start(1000)}catch(e){rec=null}
  setRec(!!rec,rec?'Recording':'Timer running. Recording is not available in this browser.');
  if(SR&&$('liveT').checked){finalTx=$('tx').value.trim()?$('tx').value.trim()+' ':'';listening=true;let fails=0,lastStart=Date.now();
@@ -391,7 +397,7 @@ $('saveB').onclick=async()=>{if(mode==='speak'||mode==='plan')stopRun();const m=
  if(cur.audio)await idbPut(id,cur.audio);
  S.sessions.push(rep);persist();renderProg();
  const {now}=streaks();toast(now>1?`Saved. ${now} days in a row.`:'Saved. Day one of your streak.');
- $('tx').value='';$('worked').value='';$('fixT').value='';cur.rating={};cur.taps=0;cur.spoken=0;cur.audio=null;cur.ai=null;renderCoach(null);cur.warm=new Set();$('player').innerHTML='';
+ $('tx').value='';$('worked').value='';$('fixT').value='';cur.rating={};cur.taps=0;cur.spoken=0;cur.audio=null;cur.ai=null;pendingVoice=null;renderCoach(null);$('pasteBox').classList.add('hidden');$('pasteIn').value='';cur.warm=new Set();$('player').innerHTML='';
  setRec(false,'Start speaking records your voice.');renderRates();renderWarm();calc();resetClock()};
 
 /* ---------- AI coach review ---------- */
@@ -445,16 +451,51 @@ function renderCoach(ai){
  const vo=ai.voice;
  $('cOut').innerHTML=`<div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap"><span class="big">${ai.overall}<i>/100</i></span><span class="pill ${diff==null?'p-n':diff>=0?'p-ok':'p-w'}" style="margin-bottom:8px">${diff==null?'First benchmark':(diff>=0?'+':'')+diff+' on your recent average of '+pv}</span></div>
   <p style="font:400 22px/1.25 var(--serif);margin:4px 0 6px">${esc(ai.headline)}</p>
-  <ul class="rows">${AREAS.map(([k,n])=>{const a=ai.areas[k];return `<li><span class="nm">${esc(n)}<small>${esc(a.note)}</small></span><span class="bar" style="flex:1"><i style="width:${a.score*10}%"></i></span><span class="frac"><b>${a.score}</b><i>/10</i></span></li>`}).join('')}</ul>
+  ${ai.areas?`<ul class="rows">${AREAS.map(([k,n])=>{const a=ai.areas[k];return `<li><span class="nm">${esc(n)}<small>${esc(a.note)}</small></span><span class="bar" style="flex:1"><i style="width:${a.score*10}%"></i></span><span class="frac"><b>${a.score}</b><i>/10</i></span></li>`}).join('')}</ul>`:''}
   ${ai.strengths&&ai.strengths.length?`<p style="margin:14px 0 8px"><b>What worked:</b> ${ai.strengths.map(esc).join(' ')}</p>`:''}
-  <div class="fix"><b>Priority fix:</b> ${esc(ai.priority_fix)}</div>
-  <p class="small" style="margin-top:10px"><b>Next rep:</b> ${esc(ai.try_next)}</p>
+  ${ai.priority_fix?`<div class="fix"><b>Priority fix:</b> ${esc(ai.priority_fix)}</div>`:''}
+  ${ai.try_next?`<p class="small" style="margin-top:10px"><b>Next rep:</b> ${esc(ai.try_next)}</p>`:''}
   ${vo?`<p class="small" style="margin-top:6px">From your recording: ${vo.speechSec}s of speech, ${vo.pauses} pauses, ${vo.longPauses} long stalls, vocal variety ${vo.variety}.</p>`:''}`;
 }
 
-$('scoreB').onclick=async()=>{
+function repMessage(m,voice,mins){const pr=S.sessions.filter(s=>s.ai&&s.ai.overall!=null).slice(-5).map(s=>`${s.date} ${s.drill} ${s.ai.overall}`);const self=Object.entries(cur.rating).map(([k,v])=>k+' '+v+'/5').join(', ');const t=$('tx').value.trim();
+ return `Drill: ${cur.drill.name} (time limit ${cur.drill.secs} seconds). Drill instruction: ${cur.drill.tip}
+Prompt: ${cur.drill.p[cur.pi]}${cur.qa?'\nMock Q&A question shown at 2:00: '+cur.qa:''}
+Ladder rung: ${S.rung} of 7 (${LADDER[S.rung-1]}).
+Measured: spoke for ${Math.round(cur.spoken)} seconds, ${m.words} words, ${m.wpm??'unknown'} words a minute, ${m.fillers} filler words counted${mins>0?` (${(m.fillers/mins).toFixed(1)} a minute)`:''}.
+${voice?`Voice measurements from the recording (approximate): ${voice.speechSec}s of speech in ${voice.totalSec}s; ${voice.pauses} pauses over 0.7s (average ${voice.avgPause}s), ${voice.longPauses} stalls over 2.5s; ${voice.startDelay}s before she started; loudness variation ${voice.variety} (about 0.3 sounds flat, 0.6 or more sounds lively).`:'No recording measurements are included, so judge delivery from the language only.'}
+${self?'Her self-rating: '+self+'.':''}
+Her recent overall scores, oldest first: ${pr.join('; ')||'none yet'}.
+Transcript:
+"""
+${t.slice(0,6000)}
+"""`}
+const CHAT_TAIL=`
+
+Reply to me (Annie) with: the overall score out of 100, a one-line headline, each of the five area scores out of 10 with a one-sentence note, what worked, my priority fix, and how to do my next rep. Keep it short and use plain text, no tables.
+Then end with this exact last line so my app can read it, filled in with your scores in the order structure, clarity, delivery, fillers_pace, engagement:
+MICREPS {"overall":0,"scores":[0,0,0,0,0],"fix":"priority fix here","headline":"headline here"}`;
+let pendingVoice=null;
+async function scoreViaChat(){const t=$('tx').value.trim();if(t.split(/\s+/).filter(Boolean).length<20){toast('Add your transcript first');$('tx').focus();return}
+ const m=calc(),mins=cur.spoken/60;
+ const text='Please score this public speaking rep for my Mic Reps practice app.\n\n'+RUBRIC+'\n\n---\n'+repMessage(m,pendingVoice,mins)+CHAT_TAIL;
+ const url='https://claude.ai/new?q='+encodeURIComponent(text);
+ const a=document.createElement('a');a.href=url.length<12000?url:'https://claude.ai/new';a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();
+ try{await navigator.clipboard.writeText(text)}catch(e){}
+ $('pasteBox').classList.remove('hidden');$('pasteBox').style.display='flex';
+ $('cOut').innerHTML='<p class="small">Your rep was sent to Claude and also copied. If the message isn\'t filled in, paste it and send. When Claude replies, copy the whole reply, come back here and paste it below.</p>'}
+function parseChat(txt){const mm=txt.match(/MICREPS\s*(\{[\s\S]*?\})\s*$/m)||txt.match(/MICREPS\s*(\{[\s\S]*\})/);
+ if(mm){try{const j=JSON.parse(mm[1].replace(/[“”]/g,'"'));const sc=Array.isArray(j.scores)?j.scores:[];
+  return{overall:clamp(j.overall,0,100),headline:String(j.headline||''),areas:sc.length===5?Object.fromEntries(AREAS.map(([k],i)=>[k,{score:clamp(sc[i],1,10),note:''}])):null,strengths:[],priority_fix:String(j.fix||''),try_next:'',source:'chat'}}catch(e){}}
+ const n=txt.match(/(\d{1,3})\s*(?:\/|out of)\s*100/i)||txt.trim().match(/^(\d{1,3})$/);
+ if(n)return{overall:clamp(n[1],0,100),headline:'',areas:null,strengths:[],priority_fix:'',try_next:'',source:'chat'};
+ return null}
+$('pasteB').onclick=()=>{const r=parseChat($('pasteIn').value);if(!r){toast('No score found. Paste Claude\'s whole reply.');return}
+ cur.ai={...r,at:new Date().toISOString(),voice:pendingVoice};renderCoach(cur.ai);if(!$('fixT').value&&r.priority_fix)$('fixT').value=r.priority_fix;
+ $('pasteIn').value='';$('pasteBox').classList.add('hidden');toast('Score added. Save your rep to keep it.')};
+$('scoreB').onclick=async()=>{if(!getKey()){if(mode==='speak'||mode==='plan')stopRun();return scoreViaChat()}
+
  const was=mode==='speak';if(mode==='speak'||mode==='plan')stopRun();
- if(!getKey()){$('cOut').innerHTML='<p class="small">Connect Claude first: open the Progress page and paste your key under Coach settings.</p>';return}
  const t=$('tx').value.trim();if(t.split(/\s+/).filter(Boolean).length<20){toast('Add your transcript first');$('tx').focus();return}
  const btn=$('scoreB');btn.disabled=true;btn.textContent='Scoring your rep…';
  try{
@@ -495,14 +536,14 @@ ${t.slice(0,6000)}
   $('cOut').innerHTML='<p class="small" style="color:var(--eye)"></p>';$('cOut').firstChild.textContent=msg}
  finally{btn.disabled=false;btn.textContent='Score this rep'}};
 
-function renderKey(){const k=getKey();$('keyPill').textContent=k?'Connected':'Not connected';$('keyPill').className='pill '+(k?'p-ok':'p-n');$('keyIn').value='';$('keyIn').placeholder=k?'Saved key ending '+k.slice(-4):'Paste your key here';$('cHint').textContent=k?'After your rep, add the transcript, then tap Score this rep. Claude marks you out of 100 using the same rubric every time.':'To get scores, add your Claude API key on the Progress page under Coach settings.'}
+function renderKey(){const k=getKey();$('keyPill').textContent=k?'Scoring in this app':'Using your Claude app';$('keyPill').className='pill '+(k?'p-ok':'p-n');$('keyIn').value='';$('keyIn').placeholder=k?'Saved key ending '+k.slice(-4):'Paste your key here';$('cHint').textContent=k?'After your rep, add the transcript, then tap Score this rep. Claude marks you out of 100 using the same rubric every time.':'After your rep, add the transcript, then tap Score this rep. Your Claude app opens with your rep and the scoring rubric. Send it, then paste Claude\'s reply back here to keep your benchmark.'}
 $('keySave').onclick=()=>{const k=$('keyIn').value.trim();if(!/^sk-ant-/.test(k)){toast('That does not look like a Claude API key');return}try{localStorage.setItem(KEYS,k)}catch(e){toast('Could not save on this phone');return}renderKey();toast('Key saved on this phone')};
 $('keyDel').onclick=()=>{try{localStorage.removeItem(KEYS)}catch(e){}renderKey();toast('Key removed')};
 
-function renderCoachProg(){const sc=S.sessions.filter(s=>s.ai&&s.ai.overall!=null);const last=sc.slice(-10),five=sc.slice(-5);
+function renderCoachProg(){const sc=S.sessions.filter(s=>s.ai&&s.ai.overall!=null);const last=sc.slice(-10),five=sc.slice(-5),fiveA=five.filter(s=>s.ai.areas);
  $('cAvg').textContent=five.length?avg(five.map(s=>s.ai.overall)):'–';
  $('cBars').innerHTML=last.length?last.map(s=>`<li><span class="nm">${esc(new Date(s.date+'T12:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'}))}<small>${esc((DRILLS.find(d=>d.id===s.drill)||{}).name||'')}</small></span><span class="bar"><i style="width:${s.ai.overall}%"></i></span><span class="frac"><b>${s.ai.overall}</b></span></li>`).join(''):'<li><span class="nm" style="font-weight:400;color:var(--muted)">Score a rep to set your first benchmark.</span></li>';
- $('cAreas').innerHTML=five.length?AREAS.map(([k,n])=>{const a=(five.reduce((x,s)=>x+(s.ai.areas&&s.ai.areas[k]?s.ai.areas[k].score:0),0)/five.length).toFixed(1);return `<li><span class="nm">${esc(n)}<small>Average of your last ${five.length}</small></span><span class="bar"><i style="width:${a*10}%"></i></span><span class="frac"><b>${a}</b><i>/10</i></span></li>`}).join(''):''}
+ $('cAreas').innerHTML=fiveA.length?AREAS.map(([k,n])=>{const a=(fiveA.reduce((x,s)=>x+(s.ai.areas[k]?s.ai.areas[k].score:0),0)/fiveA.length).toFixed(1);return `<li><span class="nm">${esc(n)}<small>Average of your last ${fiveA.length}</small></span><span class="bar"><i style="width:${a*10}%"></i></span><span class="frac"><b>${a}</b><i>/10</i></span></li>`}).join(''):''}
 
 function persist(){S.updated=Date.now();try{localStorage.setItem('micreps',JSON.stringify(S))}catch(e){toast('Phone storage is full')}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
