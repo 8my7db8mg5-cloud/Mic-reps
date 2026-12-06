@@ -48,6 +48,7 @@ h3{margin:0;font:400 22px/1.2 var(--serif);color:var(--ink)}
 .desc{margin:10px 0 0;font-size:13px;color:var(--muted)}
 .cols{display:flex;flex-wrap:wrap;gap:48px}.cols>.a{flex:2 1 320px}.cols>.b{flex:3 1 340px;display:flex;flex-direction:column;gap:30px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:#fff;color:var(--navy);border:1px solid var(--mmuted);font:500 13px var(--sans);cursor:pointer}
+button,.btn,.rowbtn,summary,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}.btn.pri:hover{background:var(--navy2)}
 .btn:disabled{background:var(--off);color:var(--muted);border-color:var(--off);cursor:default}
 .btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,.dots button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -94,7 +95,7 @@ details summary{list-style:none;cursor:pointer;display:flex;align-items:center;g
 details[open] .chev{transform:rotate(180deg)}.chev{flex:none;transition:transform .2s}
 details .body{padding:0 0 12px 36px;color:var(--muted)}details .body p{margin:6px 0}
 .hidden{display:none!important}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;background:var(--navy);color:#fff;padding:10px 20px;border-radius:999px;font-weight:500;z-index:9}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;background:var(--navy);color:#fff;padding:10px 20px;border-radius:999px;font-weight:500;z-index:9}
 video,audio{width:100%;border-radius:24px;max-height:300px;background:#000}
 #ladderNav{display:flex;flex-direction:column;gap:14px;padding:0 10px}
 .rec{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}.rec i{width:10px;height:10px;border-radius:50%;background:var(--off)}.rec.on i{background:#C0262D;animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){.rec.on i{animation:none}}
@@ -138,10 +139,11 @@ video,audio{width:100%;border-radius:24px;max-height:300px;background:#000}
    <section>
     <div class="sh"><div><h3>Capture your rep</h3><span class="g"><span class="tip"><button type="button" aria-label="About capture">i</button><span class="tipbox" role="tooltip">Dictate or type what you said, ums and all. Fillers and pace are counted for you.</span></span></span></div></div>
     <div style="display:flex;flex-direction:column;gap:12px;padding-top:14px">
-     <div class="rec" id="recS"><i></i><span id="recT">Start speaking records your voice and writes the transcript as you go.</span></div>
+     <div class="rec" id="recS"><i></i><span id="recT">Start speaking records your voice.</span></div>
+     <label style="display:flex;align-items:center;gap:10px;margin:0;font-weight:400;font-size:13px;color:var(--ink)"><input type="checkbox" id="liveT" style="width:20px;height:20px;accent-color:#051A7A"> Live transcript while I speak (experimental on iPhone)</label>
      <div id="player"></div>
      <div><label for="tx">Transcript</label><textarea id="tx" placeholder="What you said, ums and all…"></textarea>
-      <p class="small">Fix anything it misheard. Phones often drop ums from transcripts, so tap +1 for each one you hear on playback.</p></div>
+      <p class="small">After your rep, tap the box and use the microphone key on your keyboard to dictate what you said, or type it. Then play your recording back and tap +1 for each um you hear.</p></div>
      <div class="btns"><button class="btn" id="tapF">+1 filler heard</button><button class="btn" id="tapR">Reset count</button></div>
      <div class="stats"><div><b id="fc">0</b><span>filler words</span></div><div><b id="wpm">–</b><span>words a minute</span></div><div><b id="dur">0:00</b><span>spoken</span></div></div>
      <p class="small" id="fl"></p>
@@ -203,6 +205,8 @@ video,audio{width:100%;border-radius:24px;max-height:300px;background:#000}
 <div class="toast hidden" id="toast"></div>
 
 <script>
+window.addEventListener('error',e=>{const t=document.getElementById('toast');if(t){t.textContent='Something went wrong: '+(e.message||'error');t.classList.remove('hidden')}});
+window.addEventListener('unhandledrejection',e=>{console.warn(e.reason)});
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -251,25 +255,27 @@ const idbPut=async(k,v)=>{idb=idb||await idbOpen();if(!idb)return;return new Pro
 const idbGet=async k=>{idb=idb||await idbOpen();if(!idb)return null;return new Promise(r=>{const q=idb.transaction('audio').objectStore('audio').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})};
 
 /* mic + live transcript */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SR=window.webkitSpeechRecognition||window.SpeechRecognition;
 let stream=null,rec=null,chunks=[],recog=null,listening=false,finalTx='';
 function setRec(on,msg){$('recS').classList.toggle('on',on);$('recT').textContent=msg}
 async function startCapture(){
  cur.audio=null;$('player').innerHTML='';chunks=[];
  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
  catch(e){setRec(false,'Microphone is off. Allow it in Settings, Safari, Microphone, then try again. The timer still runs.');return}
+ if(mode!=='speak'){stream.getTracks().forEach(t=>t.stop());stream=null;return}
  try{const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
-  rec=new MediaRecorder(stream,type?{mimeType:type}:undefined);rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  rec.onstop=()=>{const b=new Blob(chunks,{type:rec.mimeType||'audio/mp4'});cur.audio=b;showPlayer(b);stream&&stream.getTracks().forEach(t=>t.stop());stream=null};
-  rec.start(1000)}catch(e){rec=null}
- setRec(true,'Recording');
- if(SR){finalTx=$('tx').value.trim()?$('tx').value.trim()+' ':'';listening=true;
+  const r=new MediaRecorder(stream,type?{mimeType:type}:undefined),st=stream,ch=chunks;rec=r;r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  r.onstop=()=>{try{const b=new Blob(ch,{type:r.mimeType||type||'audio/mp4'});if(b.size){cur.audio=b;showPlayer(b)}}catch(e){}st.getTracks().forEach(t=>t.stop());if(stream===st)stream=null};
+  r.start(1000)}catch(e){rec=null}
+ setRec(!!rec,rec?'Recording':'Timer running. Recording is not available in this browser.');
+ if(SR&&$('liveT').checked){finalTx=$('tx').value.trim()?$('tx').value.trim()+' ':'';listening=true;let fails=0,lastStart=Date.now();
   recog=new SR();recog.lang='en-AU';recog.continuous=true;recog.interimResults=true;
-  recog.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalTx+=r[0].transcript.trim()+' ';else interim+=r[0].transcript}$('tx').value=finalTx+interim;calc()};
-  recog.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){listening=false;setRec(!!rec,'Recording. Live transcript is off: type or dictate it after.')}};
-  recog.onend=()=>{if(listening){try{recog.start()}catch(e){}}};
-  try{recog.start()}catch(e){}}
- else setRec(true,'Recording. This browser has no live transcript, so dictate or type it after.')}
+  recog.onresult=e=>{fails=0;let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalTx+=r[0].transcript.trim()+' ';else interim+=r[0].transcript}$('tx').value=finalTx+interim};
+  recog.onerror=e=>{fails++;if(e.error!=='no-speech'||fails>2){listening=false;setRec(!!rec,'Recording. Live transcript stopped, so dictate it after.')}};
+  recog.onend=()=>{if(!listening||!recog)return;if(Date.now()-lastStart<1500&&++fails>2){listening=false;return}setTimeout(()=>{if(listening&&recog){lastStart=Date.now();try{recog.start()}catch(e){listening=false}}},400)};
+  try{recog.start()}catch(e){listening=false}}
+ else if(rec)setRec(true,'Recording');
+}
 function stopCapture(){listening=false;try{recog&&recog.stop()}catch(e){}recog=null;
  if(rec&&rec.state!=='inactive'){try{rec.stop()}catch(e){}}else if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  rec=null;setRec(false,'Recording saved below. Play it back and tap +1 for each filler you hear.')}
@@ -282,8 +288,8 @@ function renderDrill(){
  $('prompt').textContent=cur.drill.p[cur.pi];$('tip').textContent=cur.drill.tip;
  resetClock();
 }
-$('drills').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||mode==='speak')return;cur.drill=DRILLS.find(d=>d.id===b.dataset.d);cur.pi=Math.floor(Math.random()*cur.drill.p.length);renderDrill()});
-$('newP').onclick=()=>{if(mode==='speak')return;const n=cur.drill.p.length;cur.pi=(cur.pi+1+Math.floor(Math.random()*(n-1)))%n;renderDrill()};
+$('drills').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;if(mode==='speak'||mode==='plan')stopRun();cur.drill=DRILLS.find(d=>d.id===b.dataset.d);cur.pi=Math.floor(Math.random()*cur.drill.p.length);renderDrill()});
+$('newP').onclick=()=>{if(mode==='speak'||mode==='plan')stopRun();const n=cur.drill.p.length;cur.pi=(cur.pi+1+Math.floor(Math.random()*(n-1)))%n;renderDrill()};
 
 let tm=null,mode='ready',t0=0;
 function setArc(f){$('arc').style.strokeDashoffset=289*(1-Math.max(0,Math.min(1,f)))}
@@ -298,7 +304,8 @@ function run(m,secs){clearInterval(tm);mode=m;t0=Date.now();$('stopB').classList
 function finish(msg){clearInterval(tm);if(mode==='speak')stopCapture();mode='done';$('phase').textContent=msg;$('stopB').classList.add('hidden');$('goB').classList.remove('hidden');$('goB').textContent='Go again';$('planB').disabled=false;calc()}
 $('planB').onclick=()=>run('plan',30);
 $('goB').onclick=()=>{cur.qa='';cur.taps=0;run('speak',cur.drill.secs)};
-$('stopB').onclick=()=>{if(mode==='speak'){cur.spoken=(Date.now()-t0)/1000;finish('Stopped at '+mmss(cur.spoken))}else resetClock()};
+function stopRun(){if(mode==='speak'){cur.spoken=(Date.now()-t0)/1000;finish('Stopped at '+mmss(cur.spoken))}else resetClock()}
+$('stopB').onclick=stopRun;
 
 function renderWarm(){$('warm').innerHTML=WARM.map(([n,d],i)=>{const ok=cur.warm.has(i);return `<li><button class="rowbtn" data-w="${i}" aria-pressed="${ok}"><span class="disc${ok?' ok':''}">${ok?TICK:i+1}</span><span class="nm">${esc(n)}<small>${esc(d)}</small></span><span class="pill ${ok?'p-ok':'p-n'}">${ok?'Done':'To do'}</span></button></li>`}).join('');$('wN').textContent=cur.warm.size}
 $('warm').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const i=+b.dataset.w;cur.warm.has(i)?cur.warm.delete(i):cur.warm.add(i);renderWarm()});
@@ -350,10 +357,12 @@ $('copyB').onclick=()=>copyText(weekSummary(),'Copied. Paste it to Claude.');
 $('aiB').onclick=()=>{const m=calc();const r=Object.entries(cur.rating).map(([k,v])=>k+' '+v+'/5').join(', ');
  copyText(`Please critique this rep and give me one priority fix.\nDrill: ${cur.drill.name}\nPrompt: ${cur.drill.p[cur.pi]}${cur.qa?'\nQ&A question: '+cur.qa:''}\nSpoke for ${Math.round(cur.spoken)}s, ${m.words} words, ${m.wpm??'?'} wpm, ${m.fillers} fillers.${r?'\nMy ratings: '+r:''}\nTranscript:\n${$('tx').value.trim()}`,'Copied. Paste it to Claude for feedback.')};
 
-$('expB').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mic-reps-backup-'+today()+'.json';document.body.append(a);a.click();a.remove();toast('Backup saved to Files')};
+$('expB').onclick=async()=>{const txt=JSON.stringify(S);const name='mic-reps-backup-'+today()+'.json';
+ try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Mic Reps backup'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ copyText(txt,'Backup copied. Paste it into Notes to keep it.')};
 $('impF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=JSON.parse(await f.text());if(!Array.isArray(r.sessions))throw 0;const ids=new Set(S.sessions.map(s=>s.id));S.sessions=S.sessions.concat(r.sessions.filter(s=>s&&s.id&&!ids.has(s.id))).sort((a,b)=>a.at<b.at?-1:1);S.rung=r.rung||S.rung;persist();renderProg();toast('Backup restored')}catch(err){toast('That file is not a Mic Reps backup')}e.target.value=''};
 
-$('saveB').onclick=async()=>{if(mode==='speak'){toast('Stop speaking first');return}const m=calc();const id=Date.now().toString(36);
+$('saveB').onclick=async()=>{if(mode==='speak'||mode==='plan')stopRun();const m=calc();const id=Date.now().toString(36);
  const rep={id,date:today(),at:new Date().toISOString(),drill:cur.drill.id,prompt:cur.drill.p[cur.pi],secs:Math.round(cur.spoken),words:m.words,fillers:m.fillers,wpm:m.wpm,rating:{...cur.rating},worked:$('worked').value.trim(),fix:$('fixT').value.trim(),transcript:$('tx').value.trim().slice(0,5000),audio:!!cur.audio};
  if(cur.audio)await idbPut(id,cur.audio);
  S.sessions.push(rep);persist();renderProg();
@@ -367,6 +376,8 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 function route(){const p=location.hash==='#progress';$('vToday').classList.toggle('hidden',p);$('vProg').classList.toggle('hidden',!p);$('tToday').classList.toggle('on',!p);$('tProg').classList.toggle('on',p);if(p)renderProg();scrollTo(0,0)}
 addEventListener('hashchange',route);
 
+try{$('liveT').checked=localStorage.getItem('micreps-live')==='1'}catch(e){}
+$('liveT').onchange=()=>{try{localStorage.setItem('micreps-live',$('liveT').checked?'1':'0')}catch(e){}};
 renderDrill();renderWarm();renderRates();renderProg();route();calc();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
