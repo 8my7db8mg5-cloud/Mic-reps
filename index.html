@@ -89,6 +89,14 @@ input[type=file]{font:13px var(--sans);max-width:100%}
 .dots{display:flex;gap:4px}.dots button{width:38px;height:38px;border-radius:50%;border:1px solid var(--mmuted);background:#fff;color:var(--navy);font:400 18px var(--serif);cursor:pointer;padding:0}
 .dots button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .cgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.big{font:400 64px/1 var(--serif);color:var(--navy)}.big i{font-style:normal;font-size:28px;color:var(--muted)}
+.setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.sel{display:flex;flex-direction:column;gap:4px;margin:0;font-weight:500;font-size:12px;color:var(--muted)}
+.sel select{font:500 15px var(--sans);color:var(--navy);background:#fff;border:1px solid var(--mmuted);border-radius:999px;padding:0 14px;min-height:44px;-webkit-appearance:none;appearance:none}
+.tog{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;font-size:13px;color:var(--ink);min-height:36px}.tog input{width:20px;height:20px;accent-color:#051A7A;flex:none}
+#preview{width:100%;max-height:260px;object-fit:cover;border-radius:24px;transform:scaleX(-1);background:#000}
+.intr{background:var(--wb);border-left:4px solid var(--gold);border-radius:16px;padding:14px 16px}.intr p{margin:6px 0 0;font:400 24px/1.2 var(--serif);color:var(--ink)}
+.card.vid .ringbox{width:150px}.card.vid .ringbox .t{font-size:44px}.card.vid .ringbox .s{font-size:11px}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .grade{font:400 26px/1 var(--serif);color:var(--navy);width:42px;flex:none}
 .fix{background:var(--wb);border-radius:16px;padding:14px 16px}.fix b{color:var(--eye)}
 .bar{flex:2;height:4px;background:var(--off)}.bar i{display:block;height:100%;background:var(--navy)}
@@ -120,12 +128,21 @@ video,audio{width:100%;border-radius:24px;max-height:300px;background:#000}
 <main>
 <div id="vToday">
  <h1 id="hdr">Today's rep, <em>impromptu</em></h1>
+ <section class="card" id="progBanner" style="margin-bottom:28px;gap:12px"></section>
  <div class="cols">
   <div class="a">
    <section class="card">
     <div class="eyebrow" id="eyebrow">Drill · 90 seconds</div>
     <div class="chips" id="drills"></div>
     <div><p class="prompt" id="prompt">Loading today's drill…</p><p class="desc" id="tip"></p></div>
+    <div class="setup">
+     <label class="sel"><span>Length</span><select id="lenSel"><option value="drill">Drill time</option><option value="2">2 minutes</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></label>
+     <label class="sel"><span>Practice partner</span><select id="partSel"><option value="off">Off</option><option value="tough">Tough audience</option><option value="webinar">Webinar Q&amp;A</option><option value="client">Sceptical client</option><option value="team">Team pushback</option></select></label>
+     <label class="tog"><input type="checkbox" id="vidT"> Video (front camera)</label>
+     <label class="tog"><input type="checkbox" id="voiceT" checked> Read questions aloud</label>
+    </div>
+    <div id="interrupt" class="intr hidden" role="alert" aria-live="assertive"><span class="eyebrow" id="intrWho">Question</span><p id="intrQ"></p></div>
+    <video id="preview" class="hidden" muted playsinline autoplay></video>
     <div class="ringbox"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#D9DBE6" stroke-width="3"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="#051A7A" stroke-width="3" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
      <div><div class="t" id="clock">1:30</div><div class="s" id="phase">Ready when you are</div></div></div>
     <button class="btn pri" id="goB">Start speaking</button>
@@ -193,6 +210,11 @@ video,audio{width:100%;border-radius:24px;max-height:300px;background:#000}
     <div class="btns"><button class="btn" id="expB">Back up my reps</button><label class="btn" for="impF" style="margin:0;color:var(--navy);font-size:13px">Restore a backup</label><input type="file" id="impF" accept="application/json,.json" class="hidden"></div>
     <p class="small">Your reps and recordings live on this phone only. Back up now and then.</p>
    </section>
+   <section class="card" id="progCard" style="margin-top:28px">
+    <div class="eyebrow" id="pgEye">Program</div>
+    <h2 id="pgTitle">Choose a program</h2>
+    <div id="pgBody" style="display:flex;flex-direction:column;gap:14px"></div>
+   </section>
   </div>
   <div class="b">
    <section>
@@ -200,7 +222,7 @@ video,audio{width:100%;border-radius:24px;max-height:300px;background:#000}
     <ul class="rows" id="ladder"></ul>
    </section>
    <section>
-    <div class="sh"><div><h3>Drills done</h3><span class="g"><span class="frac"><b id="dN">0</b><i>/8</i></span><span class="tip"><button type="button" aria-label="About drills">i</button><span class="tipbox" role="tooltip">How many of the eight drills you've tried, and how often.</span></span></span></div></div>
+    <div class="sh"><div><h3>Drills done</h3><span class="g"><span class="frac"><b id="dN">0</b><i id="dT">/9</i></span><span class="tip"><button type="button" aria-label="About drills">i</button><span class="tipbox" role="tooltip">How many of the eight drills you've tried, and how often.</span></span></span></div></div>
     <ul class="rows" id="dBars"></ul>
    </section>
    <section>
@@ -260,7 +282,9 @@ const DRILLS=[
  {id:'team',name:'Team talk',ab:'TT',secs:90,tip:'Be clear, kind and specific. Name what you need and what happens next.',p:[
   'Give a 90 second stand-up update on this week\'s priorities.','Give feedback to a team member who missed a deadline.','Thank the team after a heavy month, specifically.','Motivate the team for a busy settlement week.','Announce a new process and invite questions.','Recognise one person\'s great work in front of the team.']},
  {id:'nerves',name:'Nerves',ab:'NV',secs:120,tip:'Two minutes: breathe 4 in, 6 out. Stand tall. Picture the room going well. Then say out loud: "I\'m excited."',p:[
-  'Run your pre-talk routine, then say your opening line out loud.','Visualise walking on stage to a room of 500. Describe what you see, out loud.','Reframe: say three reasons this nervous feeling means you are ready.','Power pose for one minute, then deliver a 30 second self-introduction.']}
+  'Run your pre-talk routine, then say your opening line out loud.','Visualise walking on stage to a room of 500. Describe what you see, out loud.','Reframe: say three reasons this nervous feeling means you are ready.','Power pose for one minute, then deliver a 30 second self-introduction.']},
+ {id:'talk',name:'Full talk',ab:'FT',secs:600,tip:'Open strong, signpost your three sections, check the time at halfway, and land one clear call to action.',p:[
+  'Run your full webinar: "Five things to check before you guarantee a loan".','Deliver a keynote: "Why every guarantor deserves a lawyer".','Run a team town hall on the year ahead.','Present a client seminar: "Buying your first home, the legal steps".','Rehearse the next real talk you are preparing.','Give a conference talk: "What clients wish lawyers knew".']}
 ];
 const QA=['"Can you give a real example?"','"What would you do differently?"','"How much does this usually cost a client?"','"What is the most common mistake people make?"','"Can you say that more simply?"'];
 const WARM=[['Breath','Three slow breaths: 4 in through the nose, 6 out'],['Lip trills','Up and down your range, 20 seconds'],['Hum','Then open to "mmm-ahh" five times'],['Tongue twister','"Red leather, yellow leather", slow then fast'],['Articulate','"The guarantor gave a guarantee in good faith"']];
@@ -271,7 +295,7 @@ const FILLERS=['um','umm','uh','uhh','er','ah','ahh','erm','like','you know','i 
 
 let S={sessions:[],rung:1,updated:0};
 try{const l=JSON.parse(localStorage.getItem('micreps')||'null');if(l)S=l}catch(e){}
-const doyIdx=()=>{const d=new Date(),s=new Date(d.getFullYear(),0,0);return Math.floor((d-s)/864e5)%DRILLS.length};
+const doyIdx=()=>{const d=new Date(),s=new Date(d.getFullYear(),0,0);return Math.floor((d-s)/864e5)%8};
 let cur={drill:DRILLS[doyIdx()],pi:0,rating:{},taps:0,spoken:0,qa:'',warm:new Set(),audio:null,ai:null};
 cur.pi=Math.floor(Math.random()*cur.drill.p.length);
 
@@ -289,12 +313,15 @@ let stream=null,rec=null,chunks=[],recog=null,listening=false,finalTx='';
 function setRec(on,msg){$('recS').classList.toggle('on',on);$('recT').textContent=msg}
 async function startCapture(){
  cur.audio=null;pendingVoice=null;$('player').innerHTML='';chunks=[];
- try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+ const wantVid=$('vidT').checked;let isVid=false;
+ try{if(wantVid){try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:{facingMode:'user',width:{ideal:720},height:{ideal:960}}});isVid=true}catch(e){toast('Camera unavailable, recording audio only')}}
+  if(!stream)stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
  catch(e){setRec(false,'Microphone is off. Allow it in Settings, Safari, Microphone, then try again. The timer still runs.');return}
+ if(isVid){const pv=$('preview');pv.srcObject=stream;pv.classList.remove('hidden');pv.closest('.card').classList.add('vid');try{pv.play()}catch(e){}}
  if(mode!=='speak'){stream.getTracks().forEach(t=>t.stop());stream=null;return}
- try{const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
-  const r=new MediaRecorder(stream,type?{mimeType:type}:undefined),st=stream,ch=chunks;rec=r;r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
-  r.onstop=()=>{try{const b=new Blob(ch,{type:r.mimeType||type||'audio/mp4'});if(b.size){cur.audio=b;showPlayer(b);analyseAudio(b).then(v=>{pendingVoice=v}).catch(()=>{})}}catch(e){}st.getTracks().forEach(t=>t.stop());if(stream===st)stream=null};
+ try{const type=(isVid?['video/mp4','video/webm;codecs=vp8,opus','video/webm']:['audio/mp4','audio/webm;codecs=opus','audio/webm']).find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  const r=new MediaRecorder(stream,Object.assign(type?{mimeType:type}:{},isVid?{videoBitsPerSecond:1000000}:{})),st=stream,ch=chunks;rec=r;r.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  r.onstop=()=>{try{const b=new Blob(ch,{type:r.mimeType||type||'audio/mp4'});if(b.size){cur.audio=b;cur.vidUsed=isVid;renderRates();showPlayer(b);analyseAudio(b).then(v=>{pendingVoice=v}).catch(()=>{})}}catch(e){}st.getTracks().forEach(t=>t.stop());if(stream===st)stream=null};
   r.start(1000)}catch(e){rec=null}
  setRec(!!rec,rec?'Recording':'Timer running. Recording is not available in this browser.');
  if(SR&&$('liveT').checked){finalTx=$('tx').value.trim()?$('tx').value.trim()+' ':'';listening=true;let fails=0,lastStart=Date.now();
@@ -307,14 +334,15 @@ async function startCapture(){
 }
 function stopCapture(){listening=false;try{recog&&recog.stop()}catch(e){}recog=null;
  if(rec&&rec.state!=='inactive'){try{rec.stop()}catch(e){}}else if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
- rec=null;setRec(false,'Recording saved below. Play it back and tap +1 for each filler you hear.')}
-function showPlayer(b){$('player').innerHTML='';const a=document.createElement('audio');a.controls=true;a.src=URL.createObjectURL(b);$('player').append(a)}
+ rec=null;const pv=$('preview');pv.srcObject=null;pv.classList.add('hidden');pv.closest('.card').classList.remove('vid');setRec(false,'Recording saved below. Play it back and tap +1 for each filler you hear.')}
+function mediaEl(b){const a=document.createElement((b.type||'').startsWith('video')?'video':'audio');a.playsInline=true;return a}
+function showPlayer(b){$('player').innerHTML='';const a=mediaEl(b);a.controls=true;a.src=URL.createObjectURL(b);$('player').append(a)}
 
 function renderDrill(){
  $('drills').innerHTML=DRILLS.map(d=>`<button class="btn${d.id===cur.drill.id?' on':''}" data-d="${d.id}">${esc(d.name)}</button>`).join('');
  $('hdr').innerHTML=`Today's rep, <em>${esc(cur.drill.name.toLowerCase())}</em>`;
- $('eyebrow').textContent=`Drill ${DRILLS.indexOf(cur.drill)+1} · ${cur.drill.secs} seconds`;
- $('prompt').textContent=cur.drill.p[cur.pi];$('tip').textContent=cur.drill.tip;
+ $('eyebrow').textContent=`${cur.drill.name} · ${lenLabel(getSecs())}${$('partSel').value!=='off'?' · '+PARTNERS[$('partSel').value].name:''}${$('vidT').checked?' · video':''}`;
+ $('prompt').textContent=cur.drill.p[cur.pi];$('tip').textContent=cur.drill.tip+($('partSel').value!=='off'?' When a question pops up: pause, acknowledge it, answer briefly, then bridge back to your point.':'');
  resetClock();
 }
 $('drills').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;if(mode==='speak'||mode==='plan')stopRun();cur.drill=DRILLS.find(d=>d.id===b.dataset.d);cur.pi=Math.floor(Math.random()*cur.drill.p.length);renderDrill()});
@@ -322,17 +350,20 @@ $('newP').onclick=()=>{if(mode==='speak'||mode==='plan')stopRun();const n=cur.dr
 
 let tm=null,mode='ready',t0=0;
 function setArc(f){$('arc').style.strokeDashoffset=289*(1-Math.max(0,Math.min(1,f)))}
-function resetClock(){clearInterval(tm);mode='ready';$('clock').textContent=mmss(cur.drill.secs);$('phase').textContent='Ready when you are';setArc(0);$('stopB').classList.add('hidden');$('goB').classList.remove('hidden');$('goB').textContent='Start speaking';$('planB').disabled=false}
+function resetClock(){clearInterval(tm);mode='ready';$('clock').textContent=mmss(getSecs());$('phase').textContent='Ready when you are';setArc(0);$('stopB').classList.add('hidden');$('goB').classList.remove('hidden');$('goB').textContent='Start speaking';$('planB').disabled=false}
 function run(m,secs){clearInterval(tm);mode=m;t0=Date.now();$('stopB').classList.remove('hidden');
  $('phase').textContent=m==='plan'?'Planning. Think, don\'t write':'Speaking';$('goB').classList.toggle('hidden',true);$('planB').disabled=true;
- if(m==='speak')startCapture();
+ let cue=0;if(m==='speak'){planInterruptions(secs);wakeOn();startCapture()}
  tm=setInterval(()=>{const el=(Date.now()-t0)/1000,left=Math.max(0,secs-el);$('clock').textContent=mmss(Math.ceil(left));setArc(el/secs);
   if(m==='speak'){cur.spoken=el;calc()}
-  if(m==='speak'&&cur.drill.id==='webinar'&&el>=120&&!cur.qa){cur.qa=QA[Math.floor(Math.random()*QA.length)];$('phase').textContent='Q&A: '+cur.qa}
-  if(left<=0){if(m==='plan')run('speak',cur.drill.secs);else finish('Time. Nice work.')}},250)}
-function finish(msg){clearInterval(tm);if(mode==='speak')stopCapture();mode='done';$('phase').textContent=msg;$('stopB').classList.add('hidden');$('goB').classList.remove('hidden');$('goB').textContent='Go again';$('planB').disabled=false;calc()}
+  if(m==='speak'&&intr.times.length&&el>=intr.times[0]){intr.times.shift();showInterrupt(el)}
+  if(m==='speak'&&secs>=300){if(cue===0&&el>=secs/2){cue=1;$('phase').textContent='Halfway. Check your pace.'}else if(cue===1&&el>=secs-60){cue=2;$('phase').textContent='One minute left. Head to your close.'}}
+  if(m==='speak'&&$('partSel').value==='off'&&cur.drill.id==='webinar'&&el>=120&&!cur.qa){cur.qa=QA[Math.floor(Math.random()*QA.length)];$('phase').textContent='Q&A: '+cur.qa}
+  if(left<=0){if(m==='plan')run('speak',getSecs());else finish('Time. Nice work.')}},250)}
+function finish(msg){clearInterval(tm);if(mode==='speak'){stopCapture();wakeOff();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}mode='done';$('phase').textContent=msg;$('stopB').classList.add('hidden');$('goB').classList.remove('hidden');$('goB').textContent='Go again';$('planB').disabled=false;calc()}
 $('planB').onclick=()=>run('plan',30);
-$('goB').onclick=()=>{cur.qa='';cur.taps=0;run('speak',cur.drill.secs)};
+$('goB').onclick=()=>{cur.qa='';cur.taps=0;if($('vidT').checked&&getSecs()>600)toast('Long videos take up space on your phone');run('speak',getSecs())};
+['lenSel','partSel','vidT'].forEach(id=>$(id).addEventListener('change',()=>{if(mode==='speak'||mode==='plan')stopRun();renderDrill()}));
 function stopRun(){if(mode==='speak'){cur.spoken=(Date.now()-t0)/1000;finish('Stopped at '+mmss(cur.spoken))}else resetClock()}
 $('stopB').onclick=stopRun;
 
@@ -349,7 +380,7 @@ function calc(){const t=$('tx').value.trim();const w=t?t.split(/\s+/).length:0;c
 $('tx').oninput=calc;
 $('tapF').onclick=()=>{cur.taps++;calc()};$('tapR').onclick=()=>{cur.taps=0;calc()};
 
-function renderRates(){$('rates').innerHTML=RATES.map(r=>`<li><span class="nm">${r}</span><span class="dots" data-r="${r}">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${n<=(cur.rating[r]||0)?'on':''}" aria-label="${r} ${n} of 5">${n}</button>`).join('')}</span></li>`).join('');$('rN').textContent=Object.keys(cur.rating).length}
+function renderRates(){const RR=cur.vidUsed?RATES.concat(BODY):RATES;$('rates').innerHTML=RR.map(r=>`<li><span class="nm">${r}</span><span class="dots" data-r="${r}">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${n<=(cur.rating[r]||0)?'on':''}" aria-label="${r} ${n} of 5">${n}</button>`).join('')}</span></li>`).join('');$('rN').textContent=Object.keys(cur.rating).length;$('rN').nextElementSibling.textContent='/'+RR.length}
 $('rates').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;cur.rating[b.parentNode.dataset.r]=+b.dataset.n;renderRates()});
 
 function streaks(){const ds=[...new Set(S.sessions.map(s=>s.date))].sort();let best=0,run=0,prev=null;
@@ -375,14 +406,14 @@ function renderProg(){const {now,best}=streaks();
   <div class="body"><div class="aud"></div>${s.ai?`<p><b>Coach score: ${s.ai.overall}/100.</b> ${esc(s.ai.headline||'')} <b>Fix:</b> ${esc(s.ai.priority_fix||'')}</p>`:''}<p><b>Prompt:</b> ${esc(s.prompt)}</p>${s.worked?`<p><b>Worked:</b> ${esc(s.worked)}</p>`:''}${s.fix?`<p><b>Fix next:</b> ${esc(s.fix)}</p>`:''}
   ${s.rating&&Object.keys(s.rating).length?`<p>${Object.entries(s.rating).map(([k,v])=>esc(k)+' '+v+'/5').join(' · ')}</p>`:''}
   ${s.transcript?`<p style="white-space:pre-wrap">${esc(s.transcript)}</p>`:''}</div></details></li>`}).join('')+'</ul>':'<p class="small" style="padding-top:12px">No reps yet. Your first one is on the Today page.</p>'}
-$('hist').addEventListener('toggle',async e=>{const d=e.target;if(!d.open||!d.dataset.id)return;const box=d.querySelector('.aud');if(box.dataset.done)return;box.dataset.done=1;const b=await idbGet(d.dataset.id);if(b){const a=document.createElement('audio');a.controls=true;a.src=URL.createObjectURL(b);box.append(a)}},true);
-const _rp=renderProg;renderProg=function(){_rp();try{renderCoachProg()}catch(e){}};
+$('hist').addEventListener('toggle',async e=>{const d=e.target;if(!d.open||!d.dataset.id)return;const box=d.querySelector('.aud');if(box.dataset.done)return;box.dataset.done=1;const b=await idbGet(d.dataset.id);if(b){const a=mediaEl(b);a.controls=true;a.src=URL.createObjectURL(b);box.append(a)}},true);
+const _rp=renderProg;renderProg=function(){_rp();try{renderCoachProg()}catch(e){}try{renderProgram()}catch(e){}$('dT').textContent='/'+DRILLS.length};
 function setRung(e){const b=e.target.closest('[data-g]');if(!b)return;S.rung=+b.dataset.g;persist();renderProg();toast('Rung '+S.rung+' set')}
 $('ladder').addEventListener('click',setRung);$('stepper').addEventListener('click',setRung);
 
 async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copy was blocked')}}
 function weekSummary(){const c=new Date();c.setDate(c.getDate()-6);const from=today(c);const w=S.sessions.filter(s=>s.date>=from);const {now,best}=streaks();
- return `Week summary, ${from} to ${today()}\nStreak: ${now} days (best ${best}). Rung ${S.rung}/7: ${LADDER[S.rung-1]}.\nReps this week: ${w.length}\n`+w.map(s=>`- ${s.date} ${s.drill}: ${s.fillers||0} fillers${s.wpm?', '+s.wpm+' wpm':''}${s.ai?', coach score '+s.ai.overall+'/100':''}${s.worked?'. Worked: '+s.worked:''}${s.fix?'. Fix: '+s.fix:''}`).join('\n')}
+ return `Week summary, ${from} to ${today()}\nStreak: ${now} days (best ${best}). Rung ${S.rung}/7: ${LADDER[S.rung-1]}.\nReps this week: ${w.length}\n`+w.map(s=>`- ${s.date} ${s.drill}: ${s.fillers||0} fillers${s.wpm?', '+s.wpm+' wpm':''}${s.planned?', '+lenLabel(s.planned):''}${s.partner&&s.partner!=='off'?', partner '+s.partner:''}${s.video?', video':''}${s.ai?', coach score '+s.ai.overall+'/100':''}${s.worked?'. Worked: '+s.worked:''}${s.fix?'. Fix: '+s.fix:''}`).join('\n')}
 $('copyB').onclick=()=>copyText(weekSummary(),'Copied. Paste it to Claude.');
 $('aiB').onclick=()=>{const m=calc();const r=Object.entries(cur.rating).map(([k,v])=>k+' '+v+'/5').join(', ');
  copyText(`Please critique this rep and give me one priority fix.\nDrill: ${cur.drill.name}\nPrompt: ${cur.drill.p[cur.pi]}${cur.qa?'\nQ&A question: '+cur.qa:''}\nSpoke for ${Math.round(cur.spoken)}s, ${m.words} words, ${m.wpm??'?'} wpm, ${m.fillers} fillers.${r?'\nMy ratings: '+r:''}${cur.ai?'\nCoach score: '+cur.ai.overall+'/100. Priority fix: '+cur.ai.priority_fix:''}\nTranscript:\n${$('tx').value.trim()}`,'Copied. Paste it to Claude for feedback.')};
@@ -393,11 +424,11 @@ $('expB').onclick=async()=>{const txt=JSON.stringify(S);const name='mic-reps-bac
 $('impF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=JSON.parse(await f.text());if(!Array.isArray(r.sessions))throw 0;const ids=new Set(S.sessions.map(s=>s.id));S.sessions=S.sessions.concat(r.sessions.filter(s=>s&&s.id&&!ids.has(s.id))).sort((a,b)=>a.at<b.at?-1:1);S.rung=r.rung||S.rung;persist();renderProg();toast('Backup restored')}catch(err){toast('That file is not a Mic Reps backup')}e.target.value=''};
 
 $('saveB').onclick=async()=>{if(mode==='speak'||mode==='plan')stopRun();const m=calc();const id=Date.now().toString(36);
- const rep={id,date:today(),at:new Date().toISOString(),drill:cur.drill.id,prompt:cur.drill.p[cur.pi],secs:Math.round(cur.spoken),words:m.words,fillers:m.fillers,wpm:m.wpm,rating:{...cur.rating},worked:$('worked').value.trim(),fix:$('fixT').value.trim(),transcript:$('tx').value.trim().slice(0,5000),audio:!!cur.audio,ai:cur.ai||null};
+ const rep={id,date:today(),at:new Date().toISOString(),drill:cur.drill.id,prompt:cur.drill.p[cur.pi],secs:Math.round(cur.spoken),words:m.words,fillers:m.fillers,wpm:m.wpm,rating:{...cur.rating},worked:$('worked').value.trim(),fix:$('fixT').value.trim(),transcript:$('tx').value.trim().slice(0,5000),audio:!!cur.audio,ai:cur.ai||null,planned:getSecs(),partner:$('partSel').value,video:!!cur.vidUsed,interrupts:intr.log.slice(),prog:S.program?S.program.id:null};
  if(cur.audio)await idbPut(id,cur.audio);
  S.sessions.push(rep);persist();renderProg();
  const {now}=streaks();toast(now>1?`Saved. ${now} days in a row.`:'Saved. Day one of your streak.');
- $('tx').value='';$('worked').value='';$('fixT').value='';cur.rating={};cur.taps=0;cur.spoken=0;cur.audio=null;cur.ai=null;pendingVoice=null;renderCoach(null);$('pasteBox').classList.add('hidden');$('pasteIn').value='';cur.warm=new Set();$('player').innerHTML='';
+ $('tx').value='';$('worked').value='';$('fixT').value='';cur.rating={};cur.taps=0;cur.spoken=0;cur.audio=null;cur.ai=null;cur.vidUsed=false;intr.log=[];hideInterrupt();pendingVoice=null;renderCoach(null);$('pasteBox').classList.add('hidden');$('pasteIn').value='';cur.warm=new Set();$('player').innerHTML='';
  setRec(false,'Start speaking records your voice.');renderRates();renderWarm();calc();resetClock()};
 
 /* ---------- AI coach review ---------- */
@@ -419,7 +450,8 @@ Score five areas from 1 to 10:
 
 overall is out of 100: the sum of the five area scores times 2, adjusted by at most 5 points either way for how well the rep met the drill's specific instruction and time limit. Reserve 85 and above for genuinely strong reps; do not inflate.
 Speech-to-text often drops "um" and "uh", so trust the filler count supplied over the transcript. Transcription errors are not her mistakes.
-headline: one short sentence summing up the rep. strengths: one or two specific things that worked. priority_fix: the single most important change, concrete enough to act on tomorrow. try_next: exactly how to do the next rep, in one or two sentences. Each note is one sentence. Use Australian English.`;
+headline: one short sentence summing up the rep. strengths: one or two specific things that worked. priority_fix: the single most important change, concrete enough to act on tomorrow. try_next: exactly how to do the next rep, in one or two sentences. Each note is one sentence. Use Australian English.
+If practice-partner interruptions are listed, also judge how well she handled them (paused, acknowledged, answered briefly, bridged back) within structure and engagement. If she recorded on video and rated her body language, comment on it in the delivery note. For long talks, judge structure across the whole talk and whether she kept to time.`;
 
 async function analyseAudio(blob){
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!blob)return null;
@@ -459,8 +491,10 @@ function renderCoach(ai){
 }
 
 function repMessage(m,voice,mins){const pr=S.sessions.filter(s=>s.ai&&s.ai.overall!=null).slice(-5).map(s=>`${s.date} ${s.drill} ${s.ai.overall}`);const self=Object.entries(cur.rating).map(([k,v])=>k+' '+v+'/5').join(', ');const t=$('tx').value.trim();
- return `Drill: ${cur.drill.name} (time limit ${cur.drill.secs} seconds). Drill instruction: ${cur.drill.tip}
+ return `Drill: ${cur.drill.name} (time limit ${getSecs()} seconds). Drill instruction: ${cur.drill.tip}
 Prompt: ${cur.drill.p[cur.pi]}${cur.qa?'\nMock Q&A question shown at 2:00: '+cur.qa:''}
+Session: ${lenLabel(getSecs())} planned${$('partSel').value!=='off'?', practice partner: '+PARTNERS[$('partSel').value].name:''}${cur.vidUsed?', recorded on video':''}.
+${intr.log.length?'Interruptions she had to handle: '+intr.log.map(x=>mmss(x.t)+' "'+x.q+'"').join('; ')+'.':''}
 Ladder rung: ${S.rung} of 7 (${LADDER[S.rung-1]}).
 Measured: spoke for ${Math.round(cur.spoken)} seconds, ${m.words} words, ${m.wpm??'unknown'} words a minute, ${m.fillers} filler words counted${mins>0?` (${(m.fillers/mins).toFixed(1)} a minute)`:''}.
 ${voice?`Voice measurements from the recording (approximate): ${voice.speechSec}s of speech in ${voice.totalSec}s; ${voice.pauses} pauses over 0.7s (average ${voice.avgPause}s), ${voice.longPauses} stalls over 2.5s; ${voice.startDelay}s before she started; loudness variation ${voice.variety} (about 0.3 sounds flat, 0.6 or more sounds lively).`:'No recording measurements are included, so judge delivery from the language only.'}
@@ -468,7 +502,7 @@ ${self?'Her self-rating: '+self+'.':''}
 Her recent overall scores, oldest first: ${pr.join('; ')||'none yet'}.
 Transcript:
 """
-${t.slice(0,6000)}
+${t.slice(0,15000)}
 """`}
 const CHAT_TAIL=`
 
@@ -502,19 +536,7 @@ $('scoreB').onclick=async()=>{if(!getKey()){if(mode==='speak'||mode==='plan')sto
   if(was)await new Promise(r=>setTimeout(r,600));
   const m=calc(),voice=cur.audio?await analyseAudio(cur.audio):null;
   const mins=Math.max(cur.spoken,voice?voice.speechSec:0)/60;
-  const pr=S.sessions.filter(s=>s.ai&&s.ai.overall!=null).slice(-5).map(s=>`${s.date} ${s.drill} ${s.ai.overall}`);
-  const self=Object.entries(cur.rating).map(([k,v])=>k+' '+v+'/5').join(', ');
-  const msg=`Drill: ${cur.drill.name} (time limit ${cur.drill.secs} seconds). Drill instruction: ${cur.drill.tip}
-Prompt: ${cur.drill.p[cur.pi]}${cur.qa?'\nMock Q&A question shown at 2:00: '+cur.qa:''}
-Ladder rung: ${S.rung} of 7 (${LADDER[S.rung-1]}).
-Measured: spoke for ${Math.round(cur.spoken)} seconds, ${m.words} words, ${m.wpm??'unknown'} words a minute, ${m.fillers} filler words counted${mins>0?` (${(m.fillers/mins).toFixed(1)} a minute)`:''}.
-${voice?`Voice measurements from the recording (approximate): ${voice.speechSec}s of speech in ${voice.totalSec}s; ${voice.pauses} pauses over 0.7s (average ${voice.avgPause}s), ${voice.longPauses} stalls over 2.5s; ${voice.startDelay}s before she started; loudness variation ${voice.variety} (about 0.3 sounds flat, 0.6 or more sounds lively).`:'No recording was available, so judge delivery from the language only.'}
-${self?'Her self-rating: '+self+'.':''}
-Her recent overall scores, oldest first: ${pr.join('; ')||'none yet'}.
-Transcript:
-"""
-${t.slice(0,6000)}
-"""`;
+  const msg=repMessage(m,voice,mins);
   const c=await claudeClient();
   const r=await c.beta.messages.create({model:'claude-opus-5-5',max_tokens:16000,betas:['server-side-fallback-2026-07-01'],fallbacks:'default',
    system:RUBRIC,output_config:{effort:'medium',format:{type:'json_schema',schema:SCHEMA}},messages:[{role:'user',content:msg}]});
@@ -544,6 +566,85 @@ function renderCoachProg(){const sc=S.sessions.filter(s=>s.ai&&s.ai.overall!=nul
  $('cAvg').textContent=five.length?avg(five.map(s=>s.ai.overall)):'–';
  $('cBars').innerHTML=last.length?last.map(s=>`<li><span class="nm">${esc(new Date(s.date+'T12:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'}))}<small>${esc((DRILLS.find(d=>d.id===s.drill)||{}).name||'')}</small></span><span class="bar"><i style="width:${s.ai.overall}%"></i></span><span class="frac"><b>${s.ai.overall}</b></span></li>`).join(''):'<li><span class="nm" style="font-weight:400;color:var(--muted)">Score a rep to set your first benchmark.</span></li>';
  $('cAreas').innerHTML=fiveA.length?AREAS.map(([k,n])=>{const a=(fiveA.reduce((x,s)=>x+(s.ai.areas[k]?s.ai.areas[k].score:0),0)/fiveA.length).toFixed(1);return `<li><span class="nm">${esc(n)}<small>Average of your last ${fiveA.length}</small></span><span class="bar"><i style="width:${a*10}%"></i></span><span class="frac"><b>${a}</b><i>/10</i></span></li>`}).join(''):''}
+
+/* ---------- session setup: length, partner, video ---------- */
+const PARTNERS={
+ tough:{name:'Tough audience',q:['Why should we believe you?','That sounds like common sense. What is new here?','Can you get to the point?','What is the evidence for that?','Who is this actually for?','I have heard lawyers say that before. What is different?','How does that work in the real world?','What would you say to someone who disagrees?','Can you give me a number?','So what? Why does it matter to me?','You lost me. Can you say that more simply?','How long until we get to the useful part?']},
+ webinar:{name:'Webinar Q&A',q:['Someone in the chat asks: can you repeat your second point?','Question from Sarah: does this apply in every state?','How much does this usually cost?','What is the most common mistake you see?','Can you give a real example?','What should I do first after this webinar?','Is this different for family guarantees?','How long does the whole process take?','The chat says your audio dropped for a moment. Can you recap?','Do I need a lawyer for this, or can I do it myself?','Will the slides be shared afterwards?','We are running short on time. Can you summarise in 30 seconds?']},
+ client:{name:'Sceptical client',q:['Why can\'t I just sign it? It\'s my brother.','Your fee seems high for a signature.','The bank said this is standard. Why are you worried?','I don\'t have time for all this. Give me the short version.','What is the worst that could actually happen?','Can you guarantee it will be fine?','Another lawyer told me this was simple.','Why didn\'t you mention this earlier?','I don\'t understand. Say that again, simply.','What would you do in my shoes?','Can we just skip the advice part?','I trust my family. Isn\'t that enough?']},
+ team:{name:'Team pushback',q:['We tried this last year and it didn\'t work.','We are already flat out. Where does the time come from?','Why wasn\'t the team consulted?','What happens if we miss the deadline?','I don\'t agree with that feedback.','Who is actually responsible for this?','Can we push this to next month?','What is in it for us?','That is not how the clients see it.','How will we know if it is working?','Is this going to mean more admin?','Why now?']}
+};
+const BODY=['Eye contact','Posture','Gestures','Expression'];
+const AREA_DRILL={structure:'structure',clarity:'story',delivery:'open',fillers_pace:'filler',engagement:'webinar'};
+const SELF_AREA={Structure:'structure',Clarity:'clarity',Energy:'delivery',Pace:'fillers_pace',Engagement:'engagement'};
+const LENS=[2,5,10,15,20,30];
+function getSecs(){const v=$('lenSel').value;return v==='drill'?cur.drill.secs:(+v)*60}
+function lenLabel(s){return s<120?s+' seconds':Math.round(s/60)+' minutes'}
+
+let intr={times:[],log:[],used:new Set(),hide:null};
+function planInterruptions(total){intr={times:[],log:[],used:new Set(),hide:null};hideInterrupt();if($('partSel').value==='off')return;
+ if(total<=100){intr.times=[Math.round(total*.55)];return}
+ let t=Math.min(40,Math.round(total*.25));while(t<total-20){intr.times.push(t);t+=45+Math.floor(Math.random()*46)}}
+function showInterrupt(el){const P=PARTNERS[$('partSel').value];if(!P)return;
+ const pool=P.q.map((q,i)=>i).filter(i=>!intr.used.has(i));const i=pool.length?pool[Math.floor(Math.random()*pool.length)]:Math.floor(Math.random()*P.q.length);intr.used.add(i);
+ const q=P.q[i];intr.log.push({t:Math.round(el),q});
+ $('intrWho').textContent=P.name;$('intrQ').textContent=q;$('interrupt').classList.remove('hidden');
+ if($('voiceT').checked&&window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(q);u.lang='en-AU';u.rate=1;speechSynthesis.speak(u)}catch(e){}}
+ clearTimeout(intr.hide);intr.hide=setTimeout(hideInterrupt,15000)}
+function hideInterrupt(){$('interrupt').classList.add('hidden')}
+
+let wl=null;
+async function wakeOn(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){wl=null}}
+function wakeOff(){try{wl&&wl.release()}catch(e){}wl=null}
+
+/* ---------- programs ---------- */
+const GOALS={
+ webinar:{name:'Host webinars with ease',drills:['webinar','open','structure','impromptu','filler'],persona:'webinar'},
+ team:{name:'Lead and motivate my team',drills:['team','story','impromptu','structure','open'],persona:'team'},
+ stage:{name:'Speak on a big stage',drills:['story','open','structure','nerves','impromptu'],persona:'tough'}};
+function weakArea(){const sc=S.sessions.filter(s=>s.ai&&s.ai.areas).slice(-5);
+ if(sc.length){const av=AREAS.map(([k])=>[k,sc.reduce((x,s)=>x+(s.ai.areas[k]?s.ai.areas[k].score:0),0)/sc.length]).sort((a,b)=>a[1]-b[1]);if(av[0][1]<7)return av[0][0]}
+ const sr=S.sessions.filter(s=>s.rating&&Object.keys(s.rating).length).slice(-5);
+ if(sr.length){const av=Object.keys(SELF_AREA).map(k=>[SELF_AREA[k],sr.reduce((x,s)=>x+(s.rating[k]||3),0)/sr.length]).sort((a,b)=>a[1]-b[1]);if(av[0][1]<=3)return av[0][0]}
+ return null}
+function progDay(){const P=S.program;if(!P)return 0;const ds=new Set(S.sessions.filter(s=>s.prog===P.id).map(s=>s.date));const done=ds.size,todayDone=ds.has(today());return{done,day:Math.min(P.len,todayDone?done:done+1),todayDone}}
+function planFor(d){const P=S.program,G=GOALS[P.goal],L=P.len,p=(d-1)/L,phase=p<.25?0:p<.5?1:p<.8?2:3;
+ const opts=[[null],[2,2,5],[5,10,10],L>=90?[15,20,30]:[10,15,20]][phase];
+ const milestone=d%7===0||d===L,weak=weakArea(),focus=!milestone&&d%3===0&&weak;
+ let mins=opts[d%opts.length];if(milestone)mins=phase===0?2:Math.max(mins||5,phase>=2?10:5);
+ const drill=milestone?(phase>=2?'talk':G.drills[0]):focus?AREA_DRILL[weak]:G.drills[(d-1)%G.drills.length];
+ const partner=phase===0&&!milestone?'off':(milestone||phase>=2||d%2===0)?G.persona:'off';
+ const video=milestone||(phase>=1&&d%3===1);
+ return{day:d,drill,mins,partner,video,milestone,focus:focus?weak:null}}
+function planText(pl){const D=DRILLS.find(x=>x.id===pl.drill)||DRILLS[0];const bits=[D.name,pl.mins?pl.mins+' min':lenLabel(D.secs)];
+ if(pl.partner!=='off')bits.push(PARTNERS[pl.partner].name);if(pl.video)bits.push('on video');return bits.join(' · ')}
+function planWhy(pl){if(pl.milestone)return 'Milestone day: a longer run-through to measure how far you have come.';if(pl.focus)return 'Focus day: working on your weakest area lately, '+(AREAS.find(a=>a[0]===pl.focus)||['',''])[1].toLowerCase()+'.';
+ return ['Short and sharp. Build the habit.','Keep stretching your time on your feet.','Stay with the questions. Pause, answer, bridge back.','Treat this like the real thing.'][Math.min(3,Math.floor((pl.day-1)/S.program.len*4))]}
+function loadPlan(){if(!S.program)return;if(mode==='speak'||mode==='plan')stopRun();const {day}=progDay(),pl=planFor(day);
+ cur.drill=DRILLS.find(x=>x.id===pl.drill)||DRILLS[0];cur.pi=Math.floor(Math.random()*cur.drill.p.length);
+ $('lenSel').value=pl.mins?String(pl.mins):'drill';$('partSel').value=pl.partner;$('vidT').checked=pl.video;cur.fromPlan=true;
+ renderDrill();scrollTo(0,0);toast('Day '+day+' loaded')}
+function renderProgram(){const P=S.program,b=$('progBanner');
+ if(!P){b.innerHTML=`<div class="row-between"><span class="small">Want a plan? Start a 30 or 90 day program that builds up your time and adapts to your weak spots.</span><a class="btn" href="#progress" id="toProg">Start a program</a></div>`;
+  $('pgEye').textContent='Program · not started';$('pgTitle').textContent='Choose a program';
+  $('pgBody').innerHTML=`<p class="desc" style="margin:0">Pick a goal and a length. Each day gives you a drill, a time, and sometimes a practice partner or video. It gets longer and harder as you go, and every third day targets your weakest area.</p>
+   <div class="chips" id="pgGoals" style="flex-wrap:wrap">${Object.entries(GOALS).map(([k,g],i)=>`<button class="btn${i===0?' on':''}" data-goal="${k}">${esc(g.name)}</button>`).join('')}</div>
+   <div class="chips" id="pgLens"><button class="btn on" data-len="30">30 days</button><button class="btn" data-len="90">90 days</button></div>
+   <button class="btn pri" id="pgStart">Start program</button>`;return}
+ const {done,day,todayDone}=progDay(),pl=planFor(day),G=GOALS[P.goal];
+ b.innerHTML=`<div class="eyebrow">Program · Day ${day} of ${P.len}${todayDone?' · done today':''}</div><h3 style="font-size:24px">${esc(planText(pl))}</h3><p class="desc" style="margin:0">${esc(planWhy(pl))}</p><button class="btn pri" id="loadPlan">${todayDone?'Do it again':'Load today\'s plan'}</button>`;
+ $('pgEye').textContent='Program · '+G.name;$('pgTitle').textContent=done>=P.len?'Program complete. Well done.':'Day '+day+' of '+P.len;
+ const up=[];for(let d=day;d<=Math.min(P.len,day+5);d++)up.push(planFor(d));
+ $('pgBody').innerHTML=`<div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:flex-end;font-size:12px;color:var(--muted)"><span>Days completed</span><span class="frac big"><b>${done}</b><i>/${P.len}</i></span></div><div class="bar" style="flex:none;height:6px"><i style="width:${done/P.len*100}%"></i></div></div>
+  <ul class="rows">${up.map(x=>`<li><span class="disc${x.day===day&&todayDone?' ok':''}">${x.day===day&&todayDone?TICK:x.day}</span><span class="nm">${esc(planText(x))}<small>${x.milestone?'Milestone':x.focus?'Focus: '+esc((AREAS.find(a=>a[0]===x.focus)||['',''])[1]):'Day '+x.day}</small></span>${x.day===day?'<span class="pill p-cur">Today</span>':''}</li>`).join('')}</ul>
+  <button class="btn" id="pgStop">Stop program</button>`}
+document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
+ if(t.id==='loadPlan')loadPlan();
+ else if(t.id==='toProg'){setTimeout(()=>{const c=$('progCard');c&&c.scrollIntoView()},50)}
+ else if(t.dataset.goal){t.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t))}
+ else if(t.dataset.len){t.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t))}
+ else if(t.id==='pgStart'){const g=document.querySelector('#pgGoals .on'),l=document.querySelector('#pgLens .on');S.program={id:Date.now().toString(36),goal:g?g.dataset.goal:'webinar',len:l?+l.dataset.len:30,start:today()};persist();renderProgram();toast('Program started. Day 1 is on the Today page.')}
+ else if(t.id==='pgStop'){if(t.dataset.sure){S.program=null;persist();renderProgram();toast('Program stopped')}else{t.dataset.sure=1;t.textContent='Tap again to stop the program'}}});
 
 function persist(){S.updated=Date.now();try{localStorage.setItem('micreps',JSON.stringify(S))}catch(e){toast('Phone storage is full')}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
