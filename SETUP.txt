@@ -1,0 +1,13 @@
+Mic Reps: your daily speaking practice app
+
+Put it on your iPhone (about 5 minutes, once):
+1. On your Mac, open https://app.netlify.com/drop in your browser and sign up free (Google sign-in is fine).
+2. Drag this whole "Mic Reps app" folder onto that page. Netlify gives you a web address ending in .netlify.app.
+3. On your iPhone, open that address in Safari.
+4. Tap Share, then Add to Home Screen, then Add.
+5. Open Mic Reps from your home screen. The first time you tap Start speaking, allow the microphone.
+
+Your reps and recordings stay on your phone. Use "Back up my reps" on the Progress page now and then.
+To update the app later, drag the new folder onto your site's Deploys page in Netlify.
+
+Fonts: Instrument Serif and Poppins, SIL Open Font License (see fonts folder).

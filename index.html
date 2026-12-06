@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mic Reps">
+<meta name="theme-color" content="#051A7A"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<title>Daily Mic Reps</title>
+<style>
+@font-face{font-family:"Instrument Serif";src:url(fonts/InstrumentSerif-Regular.ttf);font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(fonts/InstrumentSerif-Italic.ttf);font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/Poppins-Regular.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/Poppins-Medium.ttf);font-weight:500;font-display:swap}
+@font-face{font-family:Poppins;src:url(fonts/Poppins-SemiBold.ttf);font-weight:600;font-display:swap}
+/* VOICE: a calm, direct coach; short, practical, encouraging.
+   IDEA: the form.ly order-progress page, where the "order" is Annie's climb up the speaking ladder.
+   PICTURE: the rep card with a navy timer ring, and the ladder as the side-menu stepper.
+   COLOUR and TYPE: form.ly tokens: navy #051A7A, off-white ground, gold current step; Instrument Serif + Poppins.
+   LAYOUT: navy curved side menu | main column of ruled sections; on phones the menu becomes a curved top panel. */
+:root{color-scheme:light;--navy:#051A7A;--navy2:#020D44;--ink:#10142B;--muted:#4A4F66;--muted2:#5A5F75;--ground:#FBFAF8;--cardb:#E2DFD7;--hair:#DCD9D1;--mmuted:#C9CEE8;--gold:#F2C98A;--eye:#7A3408;--okf:#1F6B43;--okb:#E3F1E8;--wf:#7A3408;--wb:#F8EBDC;--nf:#4A4F66;--nb:#EEEFF4;--off:#D9DBE6;--serif:'Instrument Serif',Georgia,serif;--sans:Poppins,'Helvetica Neue',sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--ground)}
+body{margin:0;color:var(--ink);font:13px/1.6 var(--sans);overflow-x:clip}
+.shell{min-height:100vh;display:flex;flex-wrap:wrap}
+nav.side{flex:1 1 232px;max-width:248px;background:var(--navy);color:#fff;padding:28px 18px 24px;border-radius:0 28px 28px 0;display:flex;flex-direction:column;gap:32px;position:sticky;top:0;align-self:flex-start;min-height:100vh}
+.mark{font:400 30px/1 var(--serif);margin-left:10px;color:#fff}.mark em{color:var(--gold)}
+.menu{display:flex;flex-direction:column;gap:4px}
+.menu a{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:var(--mmuted);text-decoration:none;font-size:14px;min-height:44px}
+.menu a.on{color:#fff;background:rgba(255,255,255,.12);font-weight:500}
+.eyeM{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--mmuted)}
+.step{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.step li{display:flex;align-items:stretch;gap:12px}
+.step .c{flex:0 0 22px;display:flex;flex-direction:column;align-items:center}
+.step .d{flex:0 0 22px;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.step .l{flex:1 1 auto;width:2px;min-height:14px}
+.step li:last-child .l{display:none}
+.step .t{padding:1px 0 18px;font-size:13px}
+.step button{all:unset;cursor:pointer;display:flex;flex-direction:column}.step button:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+.st-done .d{background:#fff;color:var(--navy)}.st-done .l{background:#fff}
+.st-cur .d{background:var(--gold);color:#2A1600}.st-cur .l{background:rgba(255,255,255,.3)}.st-cur .t{font-weight:600}.st-cur small{font-size:11px;color:var(--gold);font-weight:400}
+.st-next .d{border:1.5px solid rgba(255,255,255,.35);color:rgba(255,255,255,.6)}.st-next .l{background:rgba(255,255,255,.3)}.st-next .t{color:var(--mmuted)}
+main{flex:999 1 560px;padding:40px 48px 56px;display:flex;flex-direction:column;gap:28px;max-width:1040px}
+h1{margin:0 0 20px;font:400 clamp(36px,7vw,52px)/1 var(--serif);color:var(--navy);text-wrap:balance}
+h1 em{font-style:italic}
+h2{margin:0;font:400 clamp(28px,5.5vw,38px)/1.05 var(--serif);color:var(--ink);text-wrap:balance}
+h3{margin:0;font:400 22px/1.2 var(--serif);color:var(--ink)}
+.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--eye)}
+.card{background:#fff;border:1px solid var(--cardb);border-radius:16px;padding:32px;display:flex;flex-direction:column;gap:20px}
+.desc{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.cols{display:flex;flex-wrap:wrap;gap:48px}.cols>.a{flex:2 1 320px}.cols>.b{flex:3 1 340px;display:flex;flex-direction:column;gap:30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;background:#fff;color:var(--navy);border:1px solid var(--mmuted);font:500 13px var(--sans);cursor:pointer}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}.btn.pri:hover{background:var(--navy2)}
+.btn:disabled{background:var(--off);color:var(--muted);border-color:var(--off);cursor:default}
+.btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,.dots button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.btns .btn{flex:1 1 130px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips .btn{flex:none;min-height:40px;padding:0 16px}.chips .btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.prompt{font:400 clamp(24px,5vw,32px)/1.15 var(--serif);color:var(--ink);margin:0}
+.ringbox{display:grid;place-items:center;margin:0 auto;width:min(240px,64vw);aspect-ratio:1;position:relative}
+.ringbox svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ringbox .t{font:400 clamp(52px,14vw,72px)/1 var(--serif);color:var(--navy);font-variant-numeric:tabular-nums;text-align:center}
+.ringbox .s{font-size:12px;color:var(--muted);text-align:center;max-width:170px;margin:4px auto 0}
+#arc{transition:stroke-dashoffset .25s linear}@media(prefers-reduced-motion:reduce){#arc{transition:none}}
+.meter{display:flex;gap:3px}.meter span{flex:1;height:4px;background:var(--off)}.meter span.on{background:var(--navy)}
+.frac{white-space:nowrap;color:var(--navy);font-family:var(--serif)}.frac b{font-weight:400;font-size:22px;line-height:1}.frac i{font-style:normal;font-size:12px;color:var(--muted)}
+.frac.big b{font-size:34px}.frac.big i{font-size:19px}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;border-bottom:1px solid var(--ink);padding-bottom:10px}
+.sh>div{display:flex;align-items:baseline;gap:12px}.sh .g{display:inline-flex;align-items:center;gap:12px}
+.tip{position:relative;display:inline-flex}.tip>button{width:16px;height:16px;padding:0;border-radius:50%;border:1px solid #D4D6E0;background:transparent;color:#A9ADBD;font:italic 10px/1 Georgia,serif;display:flex;align-items:center;justify-content:center;cursor:help}
+.tipbox{display:none;position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:200px;padding:8px 10px;border-radius:8px;background:var(--ink);color:#fff;font-size:11px;line-height:1.5;text-align:center;z-index:5}
+.tip:hover .tipbox,.tip:focus-within .tipbox{display:block}
+.rows{list-style:none;margin:0;padding:0}
+.rows>li{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 0;border-bottom:1px solid var(--hair)}
+.nm{flex:1;font-size:14px;font-weight:500}.nm small{display:block;font-weight:400;font-size:12px;color:var(--muted2)}
+.disc{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:9px;font-weight:600;border:1px solid var(--mmuted);color:var(--navy)}
+.disc.ok{background:var(--okb);color:var(--okf);border-color:var(--okb)}
+.rowbtn{all:unset;display:flex;align-items:center;gap:12px;width:100%;cursor:pointer;min-height:30px}.rowbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pill{font-size:11px;font-weight:500;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.p-ok{background:var(--okb);color:var(--okf)}.p-w{background:var(--wb);color:var(--wf)}.p-n{background:var(--nb);color:var(--nf)}.p-cur{background:var(--gold);color:#2A1600}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--hair)}
+.stats>div{padding:12px 0;border-bottom:1px solid var(--hair)}.stats b{display:block;font:400 34px/1 var(--serif);color:var(--navy);font-variant-numeric:tabular-nums}.stats span{font-size:12px;color:var(--muted)}
+label{font-weight:500;font-size:12px;color:var(--muted);display:block;margin:4px 0 6px}
+textarea,input[type=text]{width:100%;font:16px/1.5 var(--sans);border:1px solid var(--navy);border-radius:14px;padding:12px 16px;background:#fff;color:var(--ink)}
+input[type=text]{border-radius:999px}
+textarea{min-height:130px;resize:vertical}
+textarea::placeholder,input::placeholder{font-family:var(--serif);font-size:18px;color:var(--muted2)}
+input[type=file]{font:13px var(--sans);max-width:100%}
+.small{font-size:12px;color:var(--muted2);margin:0}
+.dots{display:flex;gap:4px}.dots button{width:38px;height:38px;border-radius:50%;border:1px solid var(--mmuted);background:#fff;color:var(--navy);font:400 18px var(--serif);cursor:pointer;padding:0}
+.dots button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.grade{font:400 26px/1 var(--serif);color:var(--navy);width:42px;flex:none}
+.fix{background:var(--wb);border-radius:16px;padding:14px 16px}.fix b{color:var(--eye)}
+.bar{flex:2;height:4px;background:var(--off)}.bar i{display:block;height:100%;background:var(--navy)}
+details summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:46px}details summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}.chev{flex:none;transition:transform .2s}
+details .body{padding:0 0 12px 36px;color:var(--muted)}details .body p{margin:6px 0}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;background:var(--navy);color:#fff;padding:10px 20px;border-radius:999px;font-weight:500;z-index:9}
+video,audio{width:100%;border-radius:24px;max-height:300px;background:#000}
+#ladderNav{display:flex;flex-direction:column;gap:14px;padding:0 10px}
+.rec{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}.rec i{width:10px;height:10px;border-radius:50%;background:var(--off)}.rec.on i{background:#C0262D;animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.3}}@media(prefers-reduced-motion:reduce){.rec.on i{animation:none}}
+.foot{margin-top:auto;font-size:11px;color:var(--mmuted);padding:0 10px}
+@media(max-width:760px){
+ nav.side{max-width:none;flex-basis:100%;min-height:0;position:static;border-radius:0 0 28px 28px;padding:calc(env(safe-area-inset-top) + 16px) 18px 14px;gap:14px}
+ main{padding-bottom:calc(env(safe-area-inset-bottom) + 48px)!important}
+ .menu{flex-direction:row}.menu a{flex:1;justify-content:center}
+ #ladderNav,.foot{display:none}
+ main{padding:24px 16px 48px}.card{padding:22px}.cols{gap:28px}
+}
+</style></head><body>
+<div class="shell">
+<nav class="side" aria-label="Main">
+ <div class="mark">Mic <em>reps.</em></div>
+ <div class="menu"><a href="#today" id="tToday" class="on">Today</a><a href="#progress" id="tProg">Progress</a></div>
+ <div id="ladderNav"><div class="eyeM">Ladder progress</div><ol class="step" id="stepper"></ol></div>
+ <div class="foot">Saved on this device.</div>
+</nav>
+
+<main>
+<div id="vToday">
+ <h1 id="hdr">Today's rep, <em>impromptu</em></h1>
+ <div class="cols">
+  <div class="a">
+   <section class="card">
+    <div class="eyebrow" id="eyebrow">Drill · 90 seconds</div>
+    <div class="chips" id="drills"></div>
+    <div><p class="prompt" id="prompt">Loading today's drill…</p><p class="desc" id="tip"></p></div>
+    <div class="ringbox"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#D9DBE6" stroke-width="3"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="#051A7A" stroke-width="3" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
+     <div><div class="t" id="clock">1:30</div><div class="s" id="phase">Ready when you are</div></div></div>
+    <button class="btn pri" id="goB">Start speaking</button>
+    <div class="btns"><button class="btn hidden" id="stopB">Stop</button><button class="btn" id="planB">Plan 30 seconds</button><button class="btn" id="newP">New prompt</button></div>
+   </section>
+  </div>
+  <div class="b">
+   <section>
+    <div class="sh"><div><h3>Warm-up</h3><span class="g"><span class="frac"><b id="wN">0</b><i>/5</i></span><span class="tip"><button type="button" aria-label="About the warm-up">i</button><span class="tipbox" role="tooltip">Two to three minutes. Tap each one as you do it.</span></span></span></div></div>
+    <ul class="rows" id="warm"></ul>
+   </section>
+   <section>
+    <div class="sh"><div><h3>Capture your rep</h3><span class="g"><span class="tip"><button type="button" aria-label="About capture">i</button><span class="tipbox" role="tooltip">Dictate or type what you said, ums and all. Fillers and pace are counted for you.</span></span></span></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px;padding-top:14px">
+     <div class="rec" id="recS"><i></i><span id="recT">Start speaking records your voice and writes the transcript as you go.</span></div>
+     <div id="player"></div>
+     <div><label for="tx">Transcript</label><textarea id="tx" placeholder="What you said, ums and all…"></textarea>
+      <p class="small">Fix anything it misheard. Phones often drop ums from transcripts, so tap +1 for each one you hear on playback.</p></div>
+     <div class="btns"><button class="btn" id="tapF">+1 filler heard</button><button class="btn" id="tapR">Reset count</button></div>
+     <div class="stats"><div><b id="fc">0</b><span>filler words</span></div><div><b id="wpm">–</b><span>words a minute</span></div><div><b id="dur">0:00</b><span>spoken</span></div></div>
+     <p class="small" id="fl"></p>
+    </div>
+   </section>
+   <section>
+    <div class="sh"><div><h3>Self-review</h3><span class="g"><span class="frac"><b id="rN">0</b><i>/5</i></span><span class="tip"><button type="button" aria-label="About self-review">i</button><span class="tipbox" role="tooltip">Rate each area 1 to 5, then name what worked and one fix.</span></span></span></div></div>
+    <ul class="rows" id="rates"></ul>
+    <div style="display:flex;flex-direction:column;gap:6px;padding-top:14px">
+     <label for="worked">What worked</label><input type="text" id="worked" placeholder="One specific thing">
+     <label for="fixT">One thing to improve tomorrow</label><input type="text" id="fixT" placeholder="Just one">
+    </div>
+    <div class="btns" style="margin-top:16px"><button class="btn" id="aiB">Copy rep for Claude</button><button class="btn pri" id="saveB">Save today's rep</button></div>
+    <div id="fbBox" class="hidden" style="margin-top:22px"></div>
+   </section>
+  </div>
+ </div>
+</div>
+
+<div id="vProg" class="hidden">
+ <h1>Your progress, <em id="hRung">rung 1</em></h1>
+ <div class="cols">
+  <div class="a">
+   <section class="card">
+    <div class="eyebrow" id="pEye">Streak</div>
+    <div><h2 id="pTitle">Start your streak</h2><p class="desc">Small, frequent reps beat big leaps. Aim for every day, ten to fifteen minutes.</p></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+     <div style="display:flex;justify-content:space-between;align-items:flex-end;font-size:12px;color:var(--muted)"><span>Days practised this week</span><span class="frac big"><b id="wkN">0</b><i>/7</i></span></div>
+     <div class="meter" id="wkMeter"></div>
+    </div>
+    <div class="stats"><div><b id="sNow">0</b><span>day streak</span></div><div><b id="sBest">0</b><span>best streak</span></div><div><b id="sTot">0</b><span>reps saved</span></div></div>
+    <button class="btn pri" id="copyB">Copy week summary for Claude</button>
+    <div class="btns"><button class="btn" id="expB">Back up my reps</button><label class="btn" for="impF" style="margin:0;color:var(--navy);font-size:13px">Restore a backup</label><input type="file" id="impF" accept="application/json,.json" class="hidden"></div>
+    <p class="small">Your reps and recordings live on this phone only. Back up now and then.</p>
+   </section>
+  </div>
+  <div class="b">
+   <section>
+    <div class="sh"><div><h3>The ladder</h3><span class="g"><span class="frac"><b id="lN">1</b><i>/7</i></span><span class="tip"><button type="button" aria-label="About the ladder">i</button><span class="tipbox" role="tooltip">Step up when your current rung feels comfortable. Tap a rung to set where you are.</span></span></span></div></div>
+    <ul class="rows" id="ladder"></ul>
+   </section>
+   <section>
+    <div class="sh"><div><h3>Drills done</h3><span class="g"><span class="frac"><b id="dN">0</b><i>/8</i></span><span class="tip"><button type="button" aria-label="About drills">i</button><span class="tipbox" role="tooltip">How many of the eight drills you've tried, and how often.</span></span></span></div></div>
+    <ul class="rows" id="dBars"></ul>
+   </section>
+   <section>
+    <div class="sh"><div><h3>Filler words</h3><span class="g"><span class="tip"><button type="button" aria-label="About filler words">i</button><span class="tipbox" role="tooltip">Your last ten reps. Lower is better.</span></span></span></div></div>
+    <ul class="rows" id="fBars"></ul>
+   </section>
+   <section>
+    <div class="sh"><div><h3>History</h3><span class="g"><span class="tip"><button type="button" aria-label="About history">i</button><span class="tipbox" role="tooltip">Click into any rep to open its notes and transcript.</span></span></span></div></div>
+    <div id="hist"></div>
+   </section>
+  </div>
+ </div>
+</div>
+</main>
+</div>
+<div class="toast hidden" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const TICK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+const CHEV='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#051A7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+
+const DRILLS=[
+ {id:'impromptu',name:'Impromptu',ab:'IM',secs:90,tip:'Answer in 60 to 90 seconds. Pick one point, give one example, land it.',p:[
+  'A client asks: "Why should I pay for a lawyer when I can download a template?"','What is the most underrated skill in a good lawyer?','Your team asks why the firm is changing a process that works. Answer them.','What did a difficult client teach you?','Should every lawyer learn to speak in public? Take a side.','Describe your ideal working week, and why.','What would you tell yourself on your first day in practice?','A guarantor says "it is just a signature". What do you say?']},
+ {id:'story',name:'Story',ab:'ST',secs:120,tip:'Set the scene, the moment it turned, what changed. End with the point in one line.',p:[
+  'Tell the story of a client who left your office relieved.','A time a small detail in a document changed everything.','The moment you decided to start your own practice.','A mistake you made early on, and what it taught you.','A team member who surprised you.','The best piece of advice you were ever given.']},
+ {id:'structure',name:'Structure',ab:'SR',secs:120,tip:'Point, Reason, Example, Point. Say your point first and last, in the same words.',p:[
+  'Why clear writing matters more than clever writing.','Why every guarantor deserves independent advice.','Why small daily practice beats big occasional effort.','Why your team should block focus time every morning.','Why clients stay with a firm for years.','Why saying "I don\'t know yet" builds trust.']},
+ {id:'filler',name:'Fillers and pace',ab:'FP',secs:60,tip:'Speak for 60 seconds. Pause instead of filling. Count your fillers, then go again and beat the number.',p:[
+  'Explain what a guarantee is to someone who has never heard of one.','Walk through what happens at a settlement.','Describe your morning routine in detail.','Explain the difference between a loan and a guarantee.','Describe your office to someone who has never seen it.']},
+ {id:'open',name:'Openings and closings',ab:'OC',secs:60,tip:'Thirty seconds of opening that grabs, thirty seconds of closing that leaves one clear action.',p:[
+  'Open and close a webinar on "Five things to check before you guarantee a loan".','Open and close a team kick-off for the new financial year.','Open and close a talk called "What clients wish lawyers knew".','Open and close a welcome for a new team member.','Open and close a talk on "Saying no without losing the client".']},
+ {id:'webinar',name:'Webinar sim',ab:'WS',secs:180,tip:'Look at the lens, not the screen. Two minutes of content, then answer the question that appears.',p:[
+  'Present "Three red flags in loan documents" to camera.','Present "How to prepare for your settlement day" to camera.','Present "What independent legal advice is, and why it protects you" to camera.','Present "Buying your first home: the legal steps" to camera.']},
+ {id:'team',name:'Team talk',ab:'TT',secs:90,tip:'Be clear, kind and specific. Name what you need and what happens next.',p:[
+  'Give a 90 second stand-up update on this week\'s priorities.','Give feedback to a team member who missed a deadline.','Thank the team after a heavy month, specifically.','Motivate the team for a busy settlement week.','Announce a new process and invite questions.','Recognise one person\'s great work in front of the team.']},
+ {id:'nerves',name:'Nerves',ab:'NV',secs:120,tip:'Two minutes: breathe 4 in, 6 out. Stand tall. Picture the room going well. Then say out loud: "I\'m excited."',p:[
+  'Run your pre-talk routine, then say your opening line out loud.','Visualise walking on stage to a room of 500. Describe what you see, out loud.','Reframe: say three reasons this nervous feeling means you are ready.','Power pose for one minute, then deliver a 30 second self-introduction.']}
+];
+const QA=['"Can you give a real example?"','"What would you do differently?"','"How much does this usually cost a client?"','"What is the most common mistake people make?"','"Can you say that more simply?"'];
+const WARM=[['Breath','Three slow breaths: 4 in through the nose, 6 out'],['Lip trills','Up and down your range, 20 seconds'],['Hum','Then open to "mmm-ahh" five times'],['Tongue twister','"Red leather, yellow leather", slow then fast'],['Articulate','"The guarantor gave a guarantee in good faith"']];
+const LADDER=['Speak to camera alone, recorded','Share recordings with a trusted person','Speak up more in team meetings','Lead a short team session or internal presentation','Host a webinar','Present at a small external event or Toastmasters','Speak at a larger event, then a big stage'];
+const LSHORT=['Camera, alone','Share a recording','Speak up in meetings','Lead a team session','Host a webinar','Small external event','Big stage'];
+const RATES=['Structure','Clarity','Energy','Pace','Engagement'];
+const FILLERS=['um','umm','uh','uhh','er','ah','ahh','erm','like','you know','i mean','sort of','kind of','basically','actually','literally','right','so yeah'];
+
+let S={sessions:[],rung:1,updated:0};
+try{const l=JSON.parse(localStorage.getItem('micreps')||'null');if(l)S=l}catch(e){}
+const doyIdx=()=>{const d=new Date(),s=new Date(d.getFullYear(),0,0);return Math.floor((d-s)/864e5)%DRILLS.length};
+let cur={drill:DRILLS[doyIdx()],pi:0,rating:{},taps:0,spoken:0,qa:'',warm:new Set(),audio:null};
+cur.pi=Math.floor(Math.random()*cur.drill.p.length);
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),2400)}
+
+/* recordings in IndexedDB */
+let idb=null;
+const idbOpen=()=>new Promise(res=>{try{const r=indexedDB.open('micreps',1);r.onupgradeneeded=()=>r.result.createObjectStore('audio');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const idbPut=async(k,v)=>{idb=idb||await idbOpen();if(!idb)return;return new Promise(r=>{const t=idb.transaction('audio','readwrite');t.objectStore('audio').put(v,k);t.oncomplete=r;t.onerror=r})};
+const idbGet=async k=>{idb=idb||await idbOpen();if(!idb)return null;return new Promise(r=>{const q=idb.transaction('audio').objectStore('audio').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})};
+
+/* mic + live transcript */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let stream=null,rec=null,chunks=[],recog=null,listening=false,finalTx='';
+function setRec(on,msg){$('recS').classList.toggle('on',on);$('recT').textContent=msg}
+async function startCapture(){
+ cur.audio=null;$('player').innerHTML='';chunks=[];
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+ catch(e){setRec(false,'Microphone is off. Allow it in Settings, Safari, Microphone, then try again. The timer still runs.');return}
+ try{const type=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  rec=new MediaRecorder(stream,type?{mimeType:type}:undefined);rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{const b=new Blob(chunks,{type:rec.mimeType||'audio/mp4'});cur.audio=b;showPlayer(b);stream&&stream.getTracks().forEach(t=>t.stop());stream=null};
+  rec.start(1000)}catch(e){rec=null}
+ setRec(true,'Recording');
+ if(SR){finalTx=$('tx').value.trim()?$('tx').value.trim()+' ':'';listening=true;
+  recog=new SR();recog.lang='en-AU';recog.continuous=true;recog.interimResults=true;
+  recog.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalTx+=r[0].transcript.trim()+' ';else interim+=r[0].transcript}$('tx').value=finalTx+interim;calc()};
+  recog.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){listening=false;setRec(!!rec,'Recording. Live transcript is off: type or dictate it after.')}};
+  recog.onend=()=>{if(listening){try{recog.start()}catch(e){}}};
+  try{recog.start()}catch(e){}}
+ else setRec(true,'Recording. This browser has no live transcript, so dictate or type it after.')}
+function stopCapture(){listening=false;try{recog&&recog.stop()}catch(e){}recog=null;
+ if(rec&&rec.state!=='inactive'){try{rec.stop()}catch(e){}}else if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ rec=null;setRec(false,'Recording saved below. Play it back and tap +1 for each filler you hear.')}
+function showPlayer(b){$('player').innerHTML='';const a=document.createElement('audio');a.controls=true;a.src=URL.createObjectURL(b);$('player').append(a)}
+
+function renderDrill(){
+ $('drills').innerHTML=DRILLS.map(d=>`<button class="btn${d.id===cur.drill.id?' on':''}" data-d="${d.id}">${esc(d.name)}</button>`).join('');
+ $('hdr').innerHTML=`Today's rep, <em>${esc(cur.drill.name.toLowerCase())}</em>`;
+ $('eyebrow').textContent=`Drill ${DRILLS.indexOf(cur.drill)+1} · ${cur.drill.secs} seconds`;
+ $('prompt').textContent=cur.drill.p[cur.pi];$('tip').textContent=cur.drill.tip;
+ resetClock();
+}
+$('drills').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||mode==='speak')return;cur.drill=DRILLS.find(d=>d.id===b.dataset.d);cur.pi=Math.floor(Math.random()*cur.drill.p.length);renderDrill()});
+$('newP').onclick=()=>{if(mode==='speak')return;const n=cur.drill.p.length;cur.pi=(cur.pi+1+Math.floor(Math.random()*(n-1)))%n;renderDrill()};
+
+let tm=null,mode='ready',t0=0;
+function setArc(f){$('arc').style.strokeDashoffset=289*(1-Math.max(0,Math.min(1,f)))}
+function resetClock(){clearInterval(tm);mode='ready';$('clock').textContent=mmss(cur.drill.secs);$('phase').textContent='Ready when you are';setArc(0);$('stopB').classList.add('hidden');$('goB').classList.remove('hidden');$('goB').textContent='Start speaking';$('planB').disabled=false}
+function run(m,secs){clearInterval(tm);mode=m;t0=Date.now();$('stopB').classList.remove('hidden');
+ $('phase').textContent=m==='plan'?'Planning. Think, don\'t write':'Speaking';$('goB').classList.toggle('hidden',true);$('planB').disabled=true;
+ if(m==='speak')startCapture();
+ tm=setInterval(()=>{const el=(Date.now()-t0)/1000,left=Math.max(0,secs-el);$('clock').textContent=mmss(Math.ceil(left));setArc(el/secs);
+  if(m==='speak'){cur.spoken=el;calc()}
+  if(m==='speak'&&cur.drill.id==='webinar'&&el>=120&&!cur.qa){cur.qa=QA[Math.floor(Math.random()*QA.length)];$('phase').textContent='Q&A: '+cur.qa}
+  if(left<=0){if(m==='plan')run('speak',cur.drill.secs);else finish('Time. Nice work.')}},250)}
+function finish(msg){clearInterval(tm);if(mode==='speak')stopCapture();mode='done';$('phase').textContent=msg;$('stopB').classList.add('hidden');$('goB').classList.remove('hidden');$('goB').textContent='Go again';$('planB').disabled=false;calc()}
+$('planB').onclick=()=>run('plan',30);
+$('goB').onclick=()=>{cur.qa='';cur.taps=0;run('speak',cur.drill.secs)};
+$('stopB').onclick=()=>{if(mode==='speak'){cur.spoken=(Date.now()-t0)/1000;finish('Stopped at '+mmss(cur.spoken))}else resetClock()};
+
+function renderWarm(){$('warm').innerHTML=WARM.map(([n,d],i)=>{const ok=cur.warm.has(i);return `<li><button class="rowbtn" data-w="${i}" aria-pressed="${ok}"><span class="disc${ok?' ok':''}">${ok?TICK:i+1}</span><span class="nm">${esc(n)}<small>${esc(d)}</small></span><span class="pill ${ok?'p-ok':'p-n'}">${ok?'Done':'To do'}</span></button></li>`}).join('');$('wN').textContent=cur.warm.size}
+$('warm').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const i=+b.dataset.w;cur.warm.has(i)?cur.warm.delete(i):cur.warm.add(i);renderWarm()});
+
+function countFillers(t){const s=' '+t.toLowerCase().replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ')+' ';const hits={};let n=0;
+ for(const f of FILLERS){const m=s.split(' '+f+' ').length-1;if(m){hits[f]=m;n+=m}}return{n,hits}}
+function calc(){const t=$('tx').value.trim();const w=t?t.split(/\s+/).length:0;const {n,hits}=countFillers(t);const tot=n+cur.taps;const wpm=w&&cur.spoken>10?Math.round(w/(cur.spoken/60)):null;
+ $('fc').textContent=tot;$('wpm').textContent=wpm??'–';$('dur').textContent=mmss(cur.spoken);
+ const list=Object.entries(hits).map(([k,v])=>`${k} ×${v}`);if(cur.taps)list.push(`tapped ×${cur.taps}`);
+ $('fl').textContent=list.length?'Found: '+list.join(', ')+'. "Like", "so" and "right" only count when they add nothing, so check the number.':(w?'No fillers found in the text.':'');
+ return{words:w,fillers:tot,wpm}}
+$('tx').oninput=calc;
+$('tapF').onclick=()=>{cur.taps++;calc()};$('tapR').onclick=()=>{cur.taps=0;calc()};
+
+function renderRates(){$('rates').innerHTML=RATES.map(r=>`<li><span class="nm">${r}</span><span class="dots" data-r="${r}">${[1,2,3,4,5].map(n=>`<button data-n="${n}" class="${n<=(cur.rating[r]||0)?'on':''}" aria-label="${r} ${n} of 5">${n}</button>`).join('')}</span></li>`).join('');$('rN').textContent=Object.keys(cur.rating).length}
+$('rates').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;cur.rating[b.parentNode.dataset.r]=+b.dataset.n;renderRates()});
+
+function streaks(){const ds=[...new Set(S.sessions.map(s=>s.date))].sort();let best=0,run=0,prev=null;
+ for(const d of ds){const p=prev&&new Date(prev+'T12:00');run=p&&Math.round((new Date(d+'T12:00')-p)/864e5)===1?run+1:1;best=Math.max(best,run);prev=d}
+ const set=new Set(ds);let now=0,c=new Date();if(!set.has(today(c)))c.setDate(c.getDate()-1);while(set.has(today(c))){now++;c.setDate(c.getDate()-1)}
+ return{now,best}}
+
+function renderProg(){const {now,best}=streaks();
+ $('stepper').innerHTML=LADDER.map((l,i)=>{const n=i+1,st=n<S.rung?'st-done':n===S.rung?'st-cur':'st-next';return `<li class="${st}"><span class="c"><span class="d">${n<S.rung?TICK:n}</span><span class="l"></span></span><span class="t"><button data-g="${n}" aria-label="Set rung ${n}: ${esc(l)}">${esc(LSHORT[i])}${n===S.rung?'<small>You are here</small>':''}</button></span></li>`}).join('');
+ $('hRung').textContent='rung '+S.rung;$('lN').textContent=S.rung;
+ $('sNow').textContent=now;$('sBest').textContent=best;$('sTot').textContent=S.sessions.length;
+ $('pEye').textContent=now?`Streak · ${now} day${now>1?'s':''} in a row`:'Streak · not started';
+ $('pTitle').textContent=now>=7?'A full week. Keep going.':now?'Keep the streak alive':'Start your streak today';
+ const set=new Set(S.sessions.map(s=>s.date));let wk='',wn=0;for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const y=set.has(today(d));wn+=y;wk+=`<span class="${y?'on':''}" title="${d.toLocaleDateString('en-AU',{weekday:'long'})}"></span>`}
+ $('wkMeter').innerHTML=wk;$('wkN').textContent=wn;
+ $('ladder').innerHTML=LADDER.map((l,i)=>{const n=i+1,done=n<S.rung,c=n===S.rung;return `<li><button class="rowbtn" data-g="${n}"><span class="disc${done?' ok':''}">${done?TICK:n}</span><span class="nm">${esc(l)}</span><span class="pill ${done?'p-ok':c?'p-cur':'p-n'}">${done?'Done':c?'You are here':'Next'}</span></button></li>`}).join('');
+ const cnt={};S.sessions.forEach(s=>cnt[s.drill]=(cnt[s.drill]||0)+1);const mx=Math.max(1,...Object.values(cnt));
+ $('dN').textContent=DRILLS.filter(d=>cnt[d.id]).length;
+ $('dBars').innerHTML=DRILLS.map(d=>{const c=cnt[d.id]||0;return `<li><span class="disc${c?' ok':''}">${c?TICK:d.ab}</span><span class="nm">${esc(d.name)}</span><span class="bar"><i style="width:${c/mx*100}%"></i></span><span class="frac"><b>${c}</b></span></li>`}).join('');
+ const last=S.sessions.slice(-10);const fm=Math.max(1,...last.map(s=>s.fillers||0));
+ $('fBars').innerHTML=last.length?last.map(s=>`<li><span class="nm">${esc(new Date(s.date+'T12:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'}))}<small>${esc((DRILLS.find(d=>d.id===s.drill)||{}).name||'')}</small></span><span class="bar"><i style="width:${(s.fillers||0)/fm*100}%"></i></span><span class="frac"><b>${s.fillers||0}</b></span></li>`).join(''):'<li><span class="nm" style="font-weight:400;color:var(--muted)">Save a rep with a transcript to see your trend.</span></li>';
+ $('hist').innerHTML=S.sessions.length?'<ul class="rows">'+S.sessions.slice().reverse().slice(0,60).map(s=>{const d=DRILLS.find(x=>x.id===s.drill)||{name:s.drill};return `<li style="display:block;padding:0"><details data-id="${esc(s.id)}"><summary><span class="disc ok">${TICK}</span><span class="nm">${esc(d.name)}<small>${esc(new Date(s.date+'T12:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}))}${s.wpm?' · '+s.wpm+' wpm':''}</small></span><span class="pill ${(s.fillers||0)<=3?'p-ok':'p-w'}">${s.fillers||0} fillers</span>${CHEV}</summary>
+  <div class="body"><div class="aud"></div><p><b>Prompt:</b> ${esc(s.prompt)}</p>${s.worked?`<p><b>Worked:</b> ${esc(s.worked)}</p>`:''}${s.fix?`<p><b>Fix next:</b> ${esc(s.fix)}</p>`:''}
+  ${s.rating&&Object.keys(s.rating).length?`<p>${Object.entries(s.rating).map(([k,v])=>esc(k)+' '+v+'/5').join(' · ')}</p>`:''}
+  ${s.transcript?`<p style="white-space:pre-wrap">${esc(s.transcript)}</p>`:''}</div></details></li>`}).join('')+'</ul>':'<p class="small" style="padding-top:12px">No reps yet. Your first one is on the Today page.</p>'}
+$('hist').addEventListener('toggle',async e=>{const d=e.target;if(!d.open||!d.dataset.id)return;const box=d.querySelector('.aud');if(box.dataset.done)return;box.dataset.done=1;const b=await idbGet(d.dataset.id);if(b){const a=document.createElement('audio');a.controls=true;a.src=URL.createObjectURL(b);box.append(a)}},true);
+function setRung(e){const b=e.target.closest('[data-g]');if(!b)return;S.rung=+b.dataset.g;persist();renderProg();toast('Rung '+S.rung+' set')}
+$('ladder').addEventListener('click',setRung);$('stepper').addEventListener('click',setRung);
+
+async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast('Copy was blocked')}}
+function weekSummary(){const c=new Date();c.setDate(c.getDate()-6);const from=today(c);const w=S.sessions.filter(s=>s.date>=from);const {now,best}=streaks();
+ return `Week summary, ${from} to ${today()}\nStreak: ${now} days (best ${best}). Rung ${S.rung}/7: ${LADDER[S.rung-1]}.\nReps this week: ${w.length}\n`+w.map(s=>`- ${s.date} ${s.drill}: ${s.fillers||0} fillers${s.wpm?', '+s.wpm+' wpm':''}${s.worked?'. Worked: '+s.worked:''}${s.fix?'. Fix: '+s.fix:''}`).join('\n')}
+$('copyB').onclick=()=>copyText(weekSummary(),'Copied. Paste it to Claude.');
+$('aiB').onclick=()=>{const m=calc();const r=Object.entries(cur.rating).map(([k,v])=>k+' '+v+'/5').join(', ');
+ copyText(`Please critique this rep and give me one priority fix.\nDrill: ${cur.drill.name}\nPrompt: ${cur.drill.p[cur.pi]}${cur.qa?'\nQ&A question: '+cur.qa:''}\nSpoke for ${Math.round(cur.spoken)}s, ${m.words} words, ${m.wpm??'?'} wpm, ${m.fillers} fillers.${r?'\nMy ratings: '+r:''}\nTranscript:\n${$('tx').value.trim()}`,'Copied. Paste it to Claude for feedback.')};
+
+$('expB').onclick=()=>{const b=new Blob([JSON.stringify(S)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='mic-reps-backup-'+today()+'.json';document.body.append(a);a.click();a.remove();toast('Backup saved to Files')};
+$('impF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=JSON.parse(await f.text());if(!Array.isArray(r.sessions))throw 0;const ids=new Set(S.sessions.map(s=>s.id));S.sessions=S.sessions.concat(r.sessions.filter(s=>s&&s.id&&!ids.has(s.id))).sort((a,b)=>a.at<b.at?-1:1);S.rung=r.rung||S.rung;persist();renderProg();toast('Backup restored')}catch(err){toast('That file is not a Mic Reps backup')}e.target.value=''};
+
+$('saveB').onclick=async()=>{if(mode==='speak'){toast('Stop speaking first');return}const m=calc();const id=Date.now().toString(36);
+ const rep={id,date:today(),at:new Date().toISOString(),drill:cur.drill.id,prompt:cur.drill.p[cur.pi],secs:Math.round(cur.spoken),words:m.words,fillers:m.fillers,wpm:m.wpm,rating:{...cur.rating},worked:$('worked').value.trim(),fix:$('fixT').value.trim(),transcript:$('tx').value.trim().slice(0,5000),audio:!!cur.audio};
+ if(cur.audio)await idbPut(id,cur.audio);
+ S.sessions.push(rep);persist();renderProg();
+ const {now}=streaks();toast(now>1?`Saved. ${now} days in a row.`:'Saved. Day one of your streak.');
+ $('tx').value='';$('worked').value='';$('fixT').value='';cur.rating={};cur.taps=0;cur.spoken=0;cur.audio=null;cur.warm=new Set();$('player').innerHTML='';
+ setRec(false,'Start speaking records your voice and writes the transcript as you go.');renderRates();renderWarm();calc();resetClock()};
+
+function persist(){S.updated=Date.now();try{localStorage.setItem('micreps',JSON.stringify(S))}catch(e){toast('Phone storage is full')}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+function route(){const p=location.hash==='#progress';$('vToday').classList.toggle('hidden',p);$('vProg').classList.toggle('hidden',!p);$('tToday').classList.toggle('on',!p);$('tProg').classList.toggle('on',p);if(p)renderProg();scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+renderDrill();renderWarm();renderRates();renderProg();route();calc();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body></html>
